@@ -664,6 +664,17 @@ function renderLayers(theme: string): ReactNode | null {
           <div className="tb-st-shaft" />
           <div className="tb-st-floor" />
           <Rubble />
+          {/* The overhead pipe weeps at its two rusted joints: a drop swells,
+              lets go, and rings the puddle below. Two periods, so the room
+              never falls into one metronome. */}
+          <div className="tb-st-drips">
+            <span className="tb-st-puddle d1" />
+            <span className="tb-st-ripple d1" />
+            <span className="tb-st-drip-drop d1" />
+            <span className="tb-st-puddle d2" />
+            <span className="tb-st-ripple d2" />
+            <span className="tb-st-drip-drop d2" />
+          </div>
           <div className="tb-st-fog f1" />
           <div className="tb-st-fog f2" />
           <div className="tb-st-fog f3" />
@@ -1179,13 +1190,23 @@ function Lamp() {
         scheduleNext()
       }
     }
+    // A train shaking the building knocks the bulb: whatever the lamp was
+    // doing, it stutters a beat after the rumble starts. clear() first so
+    // the burst's own scheduleNext() stays the only chain.
+    const onRumble = () => {
+      if (document.hidden) return
+      clear()
+      later(() => blips(2 + Math.floor(Math.random() * 3)), 360 + Math.random() * 300)
+    }
     document.addEventListener('visibilitychange', onVisibility)
+    window.addEventListener('focusguard:st-rumble', onRumble)
     scheduleNext()
 
     return () => {
       alive = false
       clear()
       document.removeEventListener('visibilitychange', onVisibility)
+      window.removeEventListener('focusguard:st-rumble', onRumble)
       // never leave a dimmed value behind for the next theme
       root.style.removeProperty('--lamp')
     }
@@ -1407,25 +1428,31 @@ function ArtistSvg({
           <stop offset="1" stopColor="#262c34" />
         </linearGradient>
       </defs>
-      {/* legs */}
+      {/* legs swing independently, each with its own shoe attached */}
       <g className="sa-legs">
-        <path className="sa-leg back" d="M56 168 L58 240 L74 240 L76 168 Z" fill="url(#tbst-jeans)" />
-        <path className="sa-leg front" d="M80 168 L82 240 L98 240 L96 168 Z" fill="url(#tbst-jeans)" />
+        <g className="sa-leg back">
+          <path d="M56 168 L58 240 L74 240 L76 168 Z" fill="url(#tbst-jeans)" />
+          <path d="M52 238 h26 l3 10 h-32 Z" fill="#0a0c0e" />
+        </g>
+        <g className="sa-leg front">
+          <path d="M80 168 L82 240 L98 240 L96 168 Z" fill="url(#tbst-jeans)" />
+          <path d="M78 238 h26 l3 10 h-32 Z" fill="#101317" />
+        </g>
       </g>
-      <path d="M52 238 h26 l3 10 h-32 Z" fill="#0a0c0e" />
-      <path d="M78 238 h26 l3 10 h-32 Z" fill="#101317" />
       {/* torso: hoodie with the hood up */}
       <g className="sa-torso">
         <path
           d="M46 84 C46 62 60 48 76 48 C92 48 106 62 106 84 L112 168 C96 176 58 176 42 168 Z"
           fill="url(#tbst-hood)"
         />
-        {/* hood */}
-        <path
-          d="M56 60 C56 34 70 20 78 20 C88 20 102 34 102 62 C94 52 66 50 56 60 Z"
-          fill="#141820"
-        />
-        <path d="M60 58 C68 48 92 48 100 60 C92 68 68 68 60 58 Z" fill="#07080a" />
+        {/* hood — its own group so the writer can glance over a shoulder */}
+        <g className="sa-head">
+          <path
+            d="M56 60 C56 34 70 20 78 20 C88 20 102 34 102 62 C94 52 66 50 56 60 Z"
+            fill="#141820"
+          />
+          <path d="M60 58 C68 48 92 48 100 60 C92 68 68 68 60 58 Z" fill="#07080a" />
+        </g>
         {/* folds catching the lamp */}
         <path
           d="M96 92 C100 116 100 142 96 164 M62 96 C58 118 58 142 62 162"
@@ -2444,16 +2471,36 @@ const PIECE_INKS = [
 const ART_GAP_MIN = 44_000
 const ART_GAP_MAX = 82_000
 const WALK_MS = 2600
+/** A glance over each shoulder before the can comes out. */
+const LOOK_MS = 1150
 const SHAKE_MS = 1100
 const SPRAY_MS = 5200
 const ADMIRE_MS = 1500
 const EXIT_MS = 2400
 const MIST_POOL = 18
 const DROP_POOL = 8
+/** How long a fresh piece keeps its wet sheen. */
+const WET_MS = 16_000
 const MAX_PIECES = 4
 const PIECES_KEY = 'focusguard.street.pieces.v1'
 
-type ArtPhase = 'idle' | 'enter' | 'shake' | 'spray' | 'admire' | 'exit'
+type ArtPhase = 'idle' | 'enter' | 'look' | 'shake' | 'spray' | 'admire' | 'exit'
+
+/**
+ * Walking profile: speeds up, cruises, slows to a stop — a trapezoid of
+ * velocity rather than a slide that decelerates from the first frame.
+ * Returns progress along the path and the current speed as a 0..1 share
+ * of cruise, which drives the body's bounce.
+ */
+function gait(u: number, accel: number, decel: number): { pos: number; pace: number } {
+  const v = 1 / (1 - (accel + decel) / 2)
+  if (accel > 0 && u < accel) return { pos: (v * u * u) / (2 * accel), pace: u / accel }
+  if (decel === 0 || u < 1 - decel) {
+    return { pos: Math.min(1, v * (accel / 2 + (u - accel))), pace: 1 }
+  }
+  const r = 1 - u
+  return { pos: 1 - (v * r * r) / (2 * decel), pace: r / decel }
+}
 type Placed = {
   id: number
   piece: number
@@ -2516,6 +2563,207 @@ function saveSaved(rows: Placed[]) {
   }
 }
 
+/* ---------------- street art: the room between visits ---------------- */
+
+type RoomEvent = 'rumble' | 'lights' | 'rat' | 'steam'
+
+/** How long each happening runs before the room settles again. */
+const ROOM_EVENT_MS: Record<RoomEvent, number> = {
+  rumble: 3800,
+  lights: 3000,
+  rat: 5600,
+  steam: 3200,
+}
+const ROOM_GAP_MIN = 12_000
+const ROOM_GAP_MAX = 26_000
+
+/* The flange on the overhead pipe (Ironwork: x 420/1200 → 35vw, the pipe
+   sits at y 115-144/800 of a 62vh-tall drawing → ~9-11vh). */
+/* Vented under pressure, the steam jets out sideways from the joint and
+   billows along the ceiling rather than shooting straight up off-screen. */
+const STEAM_PUFFS = gen(68, 14, (r, i) => ({
+  delay: r() * 1.8,
+  dur: 1.5 + r() * 1.2,
+  dx: (i % 2 ? 1 : -1) * (40 + r() * 110),
+  dy: -18 + r() * 64, // mostly a gentle rise, a few curl down
+  size: 30 + r() * 52,
+}))
+
+/* A dark little silhouette: body, pointed snout, one ear, a long tail. */
+function RatSvg() {
+  return (
+    <svg className="tb-st-rat-svg" viewBox="0 0 64 26" aria-hidden="true">
+      <path className="rat-tail" d="M6 17 C-4 16 -10 22 -18 20" stroke="#0b0c0e" strokeWidth="1.6" fill="none" strokeLinecap="round" />
+      <g className="rat-legs back">
+        <path d="M14 18 L11 24" stroke="#0a0b0d" strokeWidth="2.2" strokeLinecap="round" />
+        <path d="M20 19 L22 24" stroke="#0a0b0d" strokeWidth="2.2" strokeLinecap="round" />
+      </g>
+      <g className="rat-legs front">
+        <path d="M38 19 L35 24" stroke="#0a0b0d" strokeWidth="2.2" strokeLinecap="round" />
+        <path d="M44 19 L46 24" stroke="#0a0b0d" strokeWidth="2.2" strokeLinecap="round" />
+      </g>
+      <g className="rat-body">
+        <path d="M4 16 C6 7 20 3 33 5 C42 6 48 9 53 12 L62 15 C60 18 55 20 48 20 C36 22 16 22 4 16 Z" fill="#0c0d10" />
+        {/* the lamp catching fur along the back */}
+        <path d="M10 10 C18 5 30 4 40 7" stroke="rgba(255,226,190,0.16)" strokeWidth="1.4" fill="none" />
+        <circle cx="45" cy="7" r="3.6" fill="#101216" />
+        <circle cx="52" cy="11.5" r="0.9" fill="rgba(255,236,210,0.55)" />
+      </g>
+    </svg>
+  )
+}
+
+/**
+ * The warehouse is never quite still between the writer's visits. Every
+ * dozen seconds or so one thing happens — never two at once, never while
+ * the writer is at work:
+ *   rumble  a train passes outside: the lamp swings on its flex and
+ *           stutters, grit rains off the beam and the carriages' lit
+ *           windows strobe across the wall;
+ *   lights  a car's headlights sweep through a high window;
+ *   rat     a rat scurries along the foot of the wall, stops to sniff,
+ *           and bolts;
+ *   steam   the overhead pipe vents a hiss of steam from its flange.
+ * Everything is transform/opacity on small or pre-softened layers — the
+ * scene's frame budget was hard won and none of this may spend it.
+ */
+function StreetAmbience({ writerRef }: { writerRef: RefObject<ArtPhase> }) {
+  const [event, setEvent] = useState<{ kind: RoomEvent; id: number; dir: 1 | -1 } | null>(null)
+  const ratRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    let alive = true
+    let timer = 0
+    let prev: RoomEvent | null = null
+    const after = (fn: () => void, ms: number) => {
+      window.clearTimeout(timer)
+      timer = window.setTimeout(() => {
+        if (alive) fn()
+      }, ms)
+    }
+    const gap = () => ROOM_GAP_MIN + Math.random() * (ROOM_GAP_MAX - ROOM_GAP_MIN)
+
+    const start = (kind: RoomEvent) => {
+      prev = kind
+      const dir: 1 | -1 = Math.random() < 0.5 ? 1 : -1
+      setEvent({ kind, id: performance.now(), dir })
+      if (kind === 'rumble') {
+        // the lamp takes its own knock: the flicker lives in Lamp
+        window.dispatchEvent(new Event('focusguard:st-rumble'))
+        document.documentElement.dataset.stRumble = ''
+      }
+      after(() => {
+        delete document.documentElement.dataset.stRumble
+        setEvent(null)
+        after(run, gap())
+      }, ROOM_EVENT_MS[kind])
+    }
+
+    function run() {
+      // the writer is the headline act: the room waits for them to leave
+      const writer = writerRef.current
+      if (document.hidden || (writer && writer !== 'idle')) {
+        after(run, 5000)
+        return
+      }
+      const kinds: RoomEvent[] = ['rumble', 'lights', 'rat', 'steam']
+      const pick = kinds.filter((k) => k !== prev)
+      start(pick[Math.floor(Math.random() * pick.length)]!)
+    }
+
+    // the first one comes early, so the room shows it is alive
+    after(run, 5000 + Math.random() * 4000)
+
+    if (import.meta.env.DEV) {
+      ;(window as unknown as { __streetRoom?: unknown }).__streetRoom = {
+        fire: (kind: RoomEvent) => start(kind),
+      }
+    }
+    return () => {
+      alive = false
+      window.clearTimeout(timer)
+      delete document.documentElement.dataset.stRumble
+      if (import.meta.env.DEV) delete (window as unknown as { __streetRoom?: unknown }).__streetRoom
+    }
+  }, [writerRef])
+
+  // The rat's run is scripted: dash in, stop to sniff, bolt.
+  useEffect(() => {
+    if (event?.kind !== 'rat') return
+    const el = ratRef.current
+    if (!el) return
+    const dir = event.dir
+    const W = window.innerWidth
+    const from = dir === 1 ? -90 : W + 90
+    const stop = W * (0.3 + Math.random() * 0.4)
+    const to = dir === 1 ? W + 90 : -90
+    const t0 = performance.now()
+    let raf = 0
+    const RUN_IN = 1500
+    const SNIFF = 1300
+    const total = ROOM_EVENT_MS.rat - 200
+    const frame = (t: number) => {
+      const e = t - t0
+      let x: number
+      let running = true
+      if (e < RUN_IN) {
+        const u = e / RUN_IN
+        x = from + (stop - from) * (1 - Math.pow(1 - u, 2)) // brakes into the stop
+      } else if (e < RUN_IN + SNIFF) {
+        x = stop
+        running = false
+      } else {
+        const u = Math.min(1, (e - RUN_IN - SNIFF) / (total - RUN_IN - SNIFF))
+        x = stop + (to - stop) * u * u // bolts
+      }
+      el.style.transform = `translate3d(${x}px, 0, 0) scaleX(${dir})`
+      el.classList.toggle('running', running)
+      if (e < total) raf = requestAnimationFrame(frame)
+    }
+    raf = requestAnimationFrame(frame)
+    return () => cancelAnimationFrame(raf)
+  }, [event])
+
+  if (!event) return null
+  const { kind, id, dir } = event
+  return (
+    <div key={id} className={`tb-st-room ev-${kind}`} data-dir={dir} aria-hidden="true">
+      {kind === 'rumble' && (
+        <>
+          <div className="tb-st-strobe" />
+          {/* grit off the beam: two sheets of specks, one layer each —
+              twenty separately animated specks cost twenty layers */}
+          <div className="tb-st-grit-sheet a" />
+          <div className="tb-st-grit-sheet b" />
+        </>
+      )}
+      {kind === 'lights' && <div className="tb-st-headlights" />}
+      {kind === 'rat' && (
+        <div ref={ratRef} className="tb-st-rat">
+          <RatSvg />
+        </div>
+      )}
+      {kind === 'steam' &&
+        STEAM_PUFFS.map((p, i) => (
+          <span
+            key={i}
+            className="tb-st-steam"
+            style={
+              {
+                width: p.size,
+                height: p.size,
+                animationDelay: `${p.delay}s`,
+                animationDuration: `${p.dur}s`,
+                '--dx': `${p.dx}px`,
+                '--dy': `${-p.dy}px`,
+              } as Vars
+            }
+          />
+        ))}
+    </div>
+  )
+}
+
 /**
  * Every minute or so a writer walks in, shakes a can, paints a piece and
  * leaves. The paint appears exactly where the nozzle passes because one
@@ -2527,6 +2775,7 @@ function StreetLayer() {
   const [pieces, setPieces] = useState<Placed[]>([])
   const [phase, setPhase] = useState<ArtPhase>('idle')
   const [active, setActive] = useState<(Placed & { from: -1 | 1 }) | null>(null)
+  const [wetId, setWetId] = useState<number | null>(null)
 
   // the raster piece must be in cache before it is revealed
   useEffect(() => {
@@ -2613,9 +2862,9 @@ function StreetLayer() {
       alive: false, x: 0, y: 0, vx: 0, vy: 0, life: 0, max: 1, size: 1,
     }))
 
-    const setArtistX = (x: number, flip: boolean) => {
+    const setArtist = (x: number, lift: number, flip: boolean) => {
       if (artistRef.current) {
-        artistRef.current.style.transform = `translate3d(${x}px, 0, 0) scaleX(${flip ? -1 : 1})`
+        artistRef.current.style.transform = `translate3d(${x}px, ${lift.toFixed(2)}px, 0) scaleX(${flip ? -1 : 1})`
       }
     }
 
@@ -2648,7 +2897,13 @@ function StreetLayer() {
         const s = Math.max(0, Math.min(1.06, u + 0.05 * Math.sin(u * 17)))
 
         pieceRef.current?.style.setProperty('--rv', `${s * 112 - 6}%`)
-        if (armRef.current) armRef.current.style.transform = `rotate(${-10 + s * 36}deg)`
+        // Real spraying is strokes, not one sweep: the arm works up and
+        // down across the letters while it travels, easing in and out.
+        const stroke =
+          Math.sin(u * Math.PI * 7) * 8 * Math.min(1, u * 8) * Math.min(1, (1 - u) * 8)
+        if (armRef.current) {
+          armRef.current.style.transform = `rotate(${(-10 + s * 36 + stroke).toFixed(2)}deg)`
+        }
 
         // emit from wherever the nozzle actually is
         if (t - lastEmit > 55 && u < 1 && nozzleRef.current && layerRef.current) {
@@ -2728,13 +2983,27 @@ function StreetLayer() {
       raf = requestAnimationFrame(frame)
     }
 
-    const walk = (fromX: number, toX: number, ms: number, flip: boolean, onDone: () => void) => {
+    /**
+     * Arriving, the writer gets going, cruises and slows to a stop at the
+     * wall; leaving, they get going and keep going out of frame. Each step
+     * lifts the body a little, less as the pace drops.
+     */
+    const walk = (
+      fromX: number,
+      toX: number,
+      ms: number,
+      flip: boolean,
+      way: 'in' | 'out',
+      onDone: () => void,
+    ) => {
       const t0 = performance.now()
       const frame = (t: number) => {
         if (!alive) return
         const u = Math.min(1, (t - t0) / ms)
-        const e = 1 - Math.pow(1 - u, 3)
-        setArtistX(fromX + (toX - fromX) * e, flip)
+        const { pos, pace } = way === 'in' ? gait(u, 0.18, 0.3) : gait(u, 0.3, 0)
+        // the body rises once per step: 520ms, the legs' CSS stride
+        const lift = -Math.abs(Math.sin(((t - t0) / 520) * Math.PI)) * 4.5 * (0.3 + 0.7 * pace)
+        setArtist(fromX + (toX - fromX) * pos, u < 1 ? lift : 0, flip)
         if (u < 1) raf = requestAnimationFrame(frame)
         else onDone()
       }
@@ -2786,34 +3055,41 @@ function StreetLayer() {
           : Math.max(0, pieceLeft - (ART_W - ART_CAN_X) - 4)
       const off = from === -1 ? -180 : window.innerWidth + 40
       setPhase('enter')
-      setArtistX(off, from === 1)
-      walk(off, target, WALK_MS, from === 1, () => {
-        setPhase('shake')
+      setArtist(off, 0, from === 1)
+      walk(off, target, WALK_MS, from === 1, 'in', () => {
+        // anyone watching? a glance over each shoulder first
+        setPhase('look')
         later(() => {
-          setPhase('spray')
-          runSpray(next, () => {
-            setPhase('admire')
-            later(() => {
-              setPhase('exit')
-              const away = Math.random() < 0.5 ? -220 : window.innerWidth + 60
-              walk(target, away, EXIT_MS, away > 0, () => {
-                const rows = [
-                  ...piecesRef.current.filter((p) => p.slot !== slot),
-                  next,
-                ].slice(-MAX_PIECES)
-                piecesRef.current = rows
-                setPieces(rows)
-                saveSaved(rows)
-                activeRef.current = null
-                phaseRef.current = 'idle'
-                setActive(null)
-                setPhase('idle')
-                // now and then the writer is back before you expect
-                scheduleNext(Math.random() < 0.1 ? 12000 + Math.random() * 8000 : undefined)
-              })
-            }, ADMIRE_MS)
-          })
-        }, SHAKE_MS)
+          setPhase('shake')
+          later(() => {
+            setPhase('spray')
+            runSpray(next, () => {
+              setPhase('admire')
+              later(() => {
+                setPhase('exit')
+                const away = Math.random() < 0.5 ? -220 : window.innerWidth + 60
+                walk(target, away, EXIT_MS, away > 0, 'out', () => {
+                  const rows = [
+                    ...piecesRef.current.filter((p) => p.slot !== slot),
+                    next,
+                  ].slice(-MAX_PIECES)
+                  piecesRef.current = rows
+                  setPieces(rows)
+                  saveSaved(rows)
+                  // the new piece glistens while it dries
+                  setWetId(next.id)
+                  later(() => setWetId((id) => (id === next.id ? null : id)), WET_MS)
+                  activeRef.current = null
+                  phaseRef.current = 'idle'
+                  setActive(null)
+                  setPhase('idle')
+                  // now and then the writer is back before you expect
+                  scheduleNext(Math.random() < 0.1 ? 12000 + Math.random() * 8000 : undefined)
+                })
+              }, ADMIRE_MS)
+            })
+          }, SHAKE_MS)
+        }, LOOK_MS)
       })
       return true
     }
@@ -2870,6 +3146,13 @@ function StreetLayer() {
     const slot = WALL_SLOTS[p.slot % WALL_SLOTS.length]!
     // the paint appears from the edge the writer started at
     const rtl = !done && active?.from === -1
+    const art = def.src ? (
+      <img src={def.src} alt="" width={def.w} height={def.h} draggable={false} />
+    ) : (
+      <svg viewBox={`0 0 ${def.w} ${def.h + 40}`} aria-hidden="true">
+        {def.render?.(ink)}
+      </svg>
+    )
     return (
       <span
         key={p.id}
@@ -2884,13 +3167,10 @@ function StreetLayer() {
           transform: `rotate(${p.rot}deg)`,
         }}
       >
-        {def.src ? (
-          <img src={def.src} alt="" width={def.w} height={def.h} draggable={false} />
-        ) : (
-          <svg viewBox={`0 0 ${def.w} ${def.h + 40}`} aria-hidden="true">
-            {def.render?.(ink)}
-          </svg>
-        )}
+        {art}
+        {/* Wet paint: a brightened copy of the piece, faded out as it dries.
+            Its filter is rasterised once; only the opacity animates. */}
+        {done && p.id === wetId && <span className="tb-st-wet">{art}</span>}
       </span>
     )
   }
@@ -2908,6 +3188,7 @@ function StreetLayer() {
     <div ref={layerRef} className="tb-st-layer" aria-hidden="true">
       {pieces.map((p) => renderPiece(p, true))}
       {active && renderPiece(active, false)}
+      <StreetAmbience writerRef={phaseRef} />
       {active && (
         <div ref={artistRef} className="tb-st-artist" data-phase={phase}>
           <ArtistSvg armRef={armRef} nozzleRef={nozzleRef} />
@@ -2939,7 +3220,7 @@ function StreetLayer() {
   )
 }
 
-/* ---------------- dragon: roams, then naps on the pause modal ---------------- */
+/* ---------------- dragon: roams, breathes fire, naps on the pause modal ---------------- */
 
 /* Sprite sheets cut frame-by-frame from the user's reference video —
    this IS that dragon. Fly: one full wing beat (11 frames @ 12fps);
@@ -2950,31 +3231,83 @@ const DRAGON_SHEETS = ['/dragon-fly.png', '/dragon-sleep.png']
 
 type DragonMode = 'roam' | 'approach' | 'sleep' | 'depart'
 
+/* Fire breath. While breathing, CSS holds the flap on the open-jaw frame
+   and a zero-size marker (.tb-dragon-mouth) sits on the lips of that frame.
+   The jet is emitted from the marker's measured box, so it follows the
+   mirror flip, the idle bob and the recoil — the coordinates live in the
+   CSS, next to the frame they were measured on. */
+const BREATH_WINDUP_MS = 420
+const BREATH_JET_MS = 1600
+const BREATH_SETTLE_MS = 480
+const BREATH_TOTAL_MS = BREATH_WINDUP_MS + BREATH_JET_MS + BREATH_SETTLE_MS
+const firstBreathIn = () => 7000 + Math.random() * 6000
+const breathGap = () => 20000 + Math.random() * 16000
+/** Open sky needed ahead of the snout, or most of the jet lands off-screen. */
+const BREATH_CLEARANCE = 0.34
+const FIRE_POOL = 640
+
+type BreathPhase = 'idle' | 'windup' | 'jet' | 'settle'
+
+interface FireParticle {
+  alive: boolean
+  x: number
+  y: number
+  vx: number
+  vy: number
+  age: number
+  life: number
+  size: number
+  grow: number
+  /** Phase + amplitude of the lateral wobble that keeps the jet turbulent. */
+  wob: number
+  wobAmp: number
+  /** 1 = flame, 2 = smoke puff, 3 = spitting ember. */
+  kind: 1 | 2 | 3
+}
+
+/* Flame colour ramp, hottest first. Particles walk it as they age, so one
+   jet shows a white core, an orange body and a dark, smoky tip. */
+const FIRE_RAMP = [
+  '255,252,232',
+  '255,236,150',
+  '255,186,66',
+  '255,128,32',
+  '226,68,18',
+  '138,32,14',
+]
+
 /**
- * The lair's dragon. It cruises the background on random waypoints; when
- * the pause modal opens it swoops over, curls up on the popup's rim and
- * sleeps until the session resumes, then flies off.
+ * Soft radial sprites, rendered once. Stamping a pre-blurred sprite is far
+ * cheaper than a gradient per particle, and it is what makes a dense jet
+ * read as fire instead of a string of hard little discs.
+ */
+function makeSprite(rgb: string, stops: [number, number][]): HTMLCanvasElement {
+  const R = 32
+  const c = document.createElement('canvas')
+  c.width = c.height = R * 2
+  const g = c.getContext('2d')!
+  const grad = g.createRadialGradient(R, R, 0, R, R, R)
+  for (const [at, a] of stops) grad.addColorStop(at, `rgba(${rgb},${a})`)
+  g.fillStyle = grad
+  g.fillRect(0, 0, R * 2, R * 2)
+  return c
+}
+
+/**
+ * The lair's dragon. It cruises the background on random waypoints and,
+ * every half-minute or so, rears back and breathes a jet of fire from its
+ * open jaws. When the pause modal opens it swoops over, curls up on the
+ * popup's rim and sleeps until the session resumes, then flies off.
  */
 function DragonLayer() {
   const wrapRef = useRef<HTMLDivElement>(null)
   const flipRef = useRef<HTMLDivElement>(null)
+  const fireRef = useRef<HTMLCanvasElement>(null)
+  const mouthRef = useRef<HTMLSpanElement>(null)
   const modeRef = useRef<DragonMode>('roam')
   const [mode, setMode] = useState<DragonMode>('roam')
-  const [burp, setBurp] = useState(false)
+  const [breathing, setBreathing] = useState(false)
   const [reduced] = useState(prefersReducedMotion)
-
-  // While asleep on the modal, wake for a flame burp every 60s.
-  useEffect(() => {
-    if (reduced || mode !== 'sleep') return
-    const iv = window.setInterval(() => setBurp(true), 60000)
-    return () => clearInterval(iv)
-  }, [mode, reduced])
-
-  useEffect(() => {
-    if (!burp) return
-    const t = window.setTimeout(() => setBurp(false), 1800)
-    return () => clearTimeout(t)
-  }, [burp])
 
   useEffect(() => {
     if (reduced) return
@@ -3004,11 +3337,260 @@ function DragonLayer() {
       return { x: r.left + r.width / 2 - DRAGON_W / 2, y: r.top - DRAGON_H + 28 }
     }
 
+    /* ---- fire breath ---- */
+
+    let phase: BreathPhase = 'idle'
+    let phaseT0 = 0
+    let nextBreathAt = performance.now() + firstBreathIn()
+    let forceNext = false
+    let emitAcc = 0
+
+    const pool: FireParticle[] = Array.from({ length: FIRE_POOL }, () => ({
+      alive: false, x: 0, y: 0, vx: 0, vy: 0, age: 0, life: 1,
+      size: 0, grow: 0, wob: 0, wobAmp: 0, kind: 1 as const,
+    }))
+    let aliveCount = 0
+    let cursor = 0
+    const fireSprites = FIRE_RAMP.map((rgb) =>
+      makeSprite(rgb, [[0, 0.95], [0.35, 0.55], [0.7, 0.16], [1, 0]]),
+    )
+    const smokeSprite = makeSprite('52,42,38', [[0, 0.55], [0.6, 0.22], [1, 0]])
+
+    /** Bounding box of last frame's paint, so the next clear stays cheap. */
+    const dirty = { x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9 }
+    const resetDirty = () => {
+      dirty.x0 = dirty.y0 = 1e9
+      dirty.x1 = dirty.y1 = -1e9
+    }
+    const mark = (x: number, y: number, r: number) => {
+      if (x - r < dirty.x0) dirty.x0 = x - r
+      if (y - r < dirty.y0) dirty.y0 = y - r
+      if (x + r > dirty.x1) dirty.x1 = x + r
+      if (y + r > dirty.y1) dirty.y1 = y + r
+    }
+    let inkOnCanvas = false
+
+    /**
+     * The canvas only exists while there is fire to draw. A full-screen
+     * backing store is composited on every frame even when transparent —
+     * measured, it halved the frame rate for the rest of the session after
+     * one breath — so it is torn down as soon as the last ember dies.
+     * Sized in CSS pixels from innerWidth/innerHeight (not 100vw, which
+     * counts the scrollbar) so viewport coordinates map one to one.
+     */
+    let canvasLive = false
+    const sizeCanvas = () => {
+      const c = fireRef.current
+      if (!c || !canvasLive) return
+      // the flame is soft: past 1.5x the extra resolution is invisible
+      const dpr = Math.min(1.5, window.devicePixelRatio || 1)
+      c.width = Math.round(window.innerWidth * dpr)
+      c.height = Math.round(window.innerHeight * dpr)
+      c.style.width = `${window.innerWidth}px`
+      c.style.height = `${window.innerHeight}px`
+      c.getContext('2d')?.setTransform(dpr, 0, 0, dpr, 0, 0)
+      resetDirty()
+    }
+    const wakeCanvas = () => {
+      const c = fireRef.current
+      if (!c || canvasLive) return
+      canvasLive = true
+      c.style.display = 'block'
+      sizeCanvas()
+    }
+    const sleepCanvas = () => {
+      const c = fireRef.current
+      if (!c || !canvasLive) return
+      canvasLive = false
+      c.style.display = 'none'
+      c.width = 0
+      c.height = 0
+      inkOnCanvas = false
+      resetDirty()
+    }
+    window.addEventListener('resize', sizeCanvas)
+
+    const setPhase = (p: BreathPhase, now: number) => {
+      phase = p
+      phaseT0 = now
+      setBreathing(p !== 'idle')
+    }
+
+    /** Drop the breath on the spot — nothing may trail the dragon to its perch. */
+    const abortBreath = (now: number) => {
+      for (const p of pool) p.alive = false
+      aliveCount = 0
+      sleepCanvas()
+      if (phase !== 'idle') setPhase('idle', now)
+      nextBreathAt = now + breathGap()
+    }
+
+    /*
+     * Screen position of the open mouth, read off the marker parked on the
+     * lips. Measuring the real element is what keeps the jet welded to the
+     * snout: it inherits the flip, the bob (a compositor-driven CSS
+     * animation JS cannot see) and the recoil.
+     */
+    let mouthX = 0
+    let mouthY = 0
+    const readMouth = () => {
+      const el = mouthRef.current
+      if (!el) return
+      const r = el.getBoundingClientRect()
+      mouthX = r.x
+      mouthY = r.y
+    }
+
+    const hasClearance = () => {
+      const ahead = s.facing === 1 ? W() - mouthX : mouthX
+      return ahead >= W() * BREATH_CLEARANCE && mouthY > 40 && mouthY < H() - 40
+    }
+
+    const alloc = (): FireParticle | null => {
+      for (let k = 0; k < FIRE_POOL; k++) {
+        const i = (cursor + k) % FIRE_POOL
+        const p = pool[i]!
+        if (!p.alive) {
+          cursor = (i + 1) % FIRE_POOL
+          return p
+        }
+      }
+      return null
+    }
+
+    /**
+     * One particle from the lips. The cone comes from speed variance, not a
+     * wide launch angle: slow particles stall near the mouth and bloom, fast
+     * ones punch out to the tip — which is how a real jet tapers.
+     */
+    const spawn = (kind: 1 | 2 | 3, power: number) => {
+      const p = alloc()
+      if (!p) return
+      const dir = s.facing
+      // narrow at the lips, with a slight downward bias: the jaw opens down
+      const ang = (Math.random() - 0.5) * 0.26 + 0.06
+      const speed =
+        kind === 1
+          ? (130 + Math.pow(Math.random(), 0.6) * 520) * (0.55 + 0.45 * power)
+          : kind === 3
+            ? 420 + Math.random() * 260
+            : 70 + Math.random() * 60
+      p.alive = true
+      aliveCount++
+      p.x = mouthX + dir * (kind === 2 ? 30 + Math.random() * 70 : Math.random() * 6)
+      p.y = mouthY + (Math.random() - 0.5) * (kind === 2 ? 16 : 6)
+      p.vx = dir * speed * Math.cos(ang)
+      p.vy = speed * Math.sin(ang)
+      p.age = 0
+      p.life =
+        kind === 1
+          ? 420 + Math.random() * 420
+          : kind === 3
+            ? 700 + Math.random() * 500
+            : 1100 + Math.random() * 700
+      p.size = kind === 1 ? 5 + Math.random() * 4 : kind === 3 ? 1.6 : 12 + Math.random() * 8
+      p.grow = kind === 1 ? 26 + Math.random() * 20 : kind === 3 ? 0 : 34
+      p.wob = Math.random() * Math.PI * 2
+      p.wobAmp = kind === 1 ? 26 + Math.random() * 44 : 0
+      p.kind = kind
+    }
+
+    /** Age, reap and move every particle — runs whether or not we can draw. */
+    const simulate = (dt: number) => {
+      if (aliveCount === 0) return
+      const sec = dt / 1000
+      for (const p of pool) {
+        if (!p.alive) continue
+        p.age += dt
+        if (p.age >= p.life) {
+          p.alive = false
+          aliveCount--
+          continue
+        }
+        p.x += p.vx * sec
+        p.y += p.vy * sec
+        if (p.kind === 1) {
+          p.vx *= 1 - 0.0022 * dt // drag: the jet loses its punch
+          p.vy -= 62 * sec // hot gas climbs
+          // turbulence, strongest once the particle has slowed down
+          p.wob += dt * 0.012
+          p.y += Math.sin(p.wob) * p.wobAmp * sec
+        } else if (p.kind === 2) {
+          p.vx *= 1 - 0.0015 * dt
+          p.vy -= 30 * sec // smoke rises and lingers
+        } else {
+          p.vy += 120 * sec // embers fall away
+          p.vx *= 1 - 0.0012 * dt
+        }
+      }
+    }
+
+    const draw = (ctx: CanvasRenderingContext2D, t: number, power: number) => {
+      // nothing painted yet (fresh canvas): nothing to clear
+      if (dirty.x1 >= dirty.x0) {
+        ctx.clearRect(dirty.x0 - 4, dirty.y0 - 4, dirty.x1 - dirty.x0 + 8, dirty.y1 - dirty.y0 + 8)
+      }
+      resetDirty()
+      inkOnCanvas = false
+
+      // smoke first, underneath the flame
+      ctx.globalCompositeOperation = 'source-over'
+      for (const p of pool) {
+        if (!p.alive || p.kind !== 2) continue
+        const u = p.age / p.life
+        const size = p.size + u * p.grow
+        ctx.globalAlpha = 0.5 * Math.sin(Math.PI * u)
+        ctx.drawImage(smokeSprite, p.x - size, p.y - size, size * 2, size * 2)
+        mark(p.x, p.y, size)
+        inkOnCanvas = true
+      }
+
+      ctx.globalCompositeOperation = 'lighter'
+      if (phase === 'jet') {
+        const flick = 0.82 + Math.sin(t / 40) * 0.12 + Math.random() * 0.06
+        // the fire lights the air around it
+        const gx = mouthX + s.facing * 130 * power
+        const gr = 120 + 70 * power
+        ctx.globalAlpha = 0.16 * power * flick
+        ctx.drawImage(fireSprites[3]!, gx - gr, mouthY - gr, gr * 2, gr * 2)
+        mark(gx, mouthY, gr)
+        // and the throat glows white-hot at the lips
+        const r = (22 + Math.sin(t / 70) * 5) * (0.5 + 0.5 * power)
+        ctx.globalAlpha = 0.75 * power * flick
+        ctx.drawImage(fireSprites[0]!, mouthX - r, mouthY - r, r * 2, r * 2)
+        mark(mouthX, mouthY, r)
+        inkOnCanvas = true
+      }
+
+      for (const p of pool) {
+        if (!p.alive || p.kind === 2) continue
+        const u = p.age / p.life
+        if (p.kind === 3) {
+          ctx.globalAlpha = 0.9 * Math.pow(1 - u, 0.8)
+          ctx.drawImage(fireSprites[1]!, p.x - 2.4, p.y - 2.4, 4.8, 4.8)
+          mark(p.x, p.y, 2.4)
+          inkOnCanvas = true
+          continue
+        }
+        // walk the colour ramp with age: white core out to a smoky tip
+        const idx = Math.min(FIRE_RAMP.length - 1, Math.floor(Math.pow(u, 0.78) * FIRE_RAMP.length))
+        const size = p.size + Math.pow(u, 0.7) * p.grow
+        // fade in fast, out slowly — no popping at the lips
+        ctx.globalAlpha = 0.5 * Math.min(1, u * 9) * Math.pow(1 - u, 1.5)
+        ctx.drawImage(fireSprites[idx]!, p.x - size, p.y - size, size * 2, size * 2)
+        mark(p.x, p.y, size)
+        inkOnCanvas = true
+      }
+      ctx.globalAlpha = 1
+      ctx.globalCompositeOperation = 'source-over'
+    }
+
     // Poll for the pause modal — cheap, and robust to any provider layout.
     const watch = window.setInterval(() => {
       const p = perch()
       const m = modeRef.current
       if (p && (m === 'roam' || m === 'depart')) {
+        abortBreath(performance.now())
         s.tx = p.x
         s.ty = p.y
         switchMode('approach')
@@ -3027,36 +3609,107 @@ function DragonLayer() {
     let raf = 0
     let last = performance.now()
     const loop = (t: number) => {
-      const dt = Math.min(64, t - last)
+      const gap = t - last
+      const dt = Math.min(64, gap)
       last = t
       const m = modeRef.current
-      if (!document.hidden && m !== 'sleep') {
-        const dx = s.tx - s.x
-        const dy = s.ty - s.y
-        const d = Math.hypot(dx, dy)
-        if (d < 10) {
-          if (m === 'approach') {
-            s.x = s.tx
-            s.y = s.ty
-            s.facing = 1 // sleep frames face left natively — no flip
-            switchMode('sleep')
-          } else if (m === 'depart') {
-            switchMode('roam')
+
+      // Back from a hidden tab (rAF stops): whatever breath was in flight is
+      // stale, and firing the instant the tab returns would look scripted.
+      if (gap > 1000) {
+        if (phase !== 'idle' || aliveCount > 0) abortBreath(t)
+        if (nextBreathAt < t + 2500) nextBreathAt = t + 2500 + Math.random() * 3000
+      }
+
+      // Measured before this frame's transform writes, so it never forces a
+      // synchronous layout.
+      readMouth()
+
+      // State-driven, so it cannot be missed: the canvas wakes on the first
+      // frame after a breath starts (never on the frame that commits the
+      // sprite swap), however late that frame arrives.
+      if (phase !== 'idle') wakeCanvas()
+
+      /* -- breath schedule -- */
+      if (phase === 'idle') {
+        if (m === 'roam' && t >= nextBreathAt) {
+          if (forceNext || hasClearance()) {
+            forceNext = false
+            setPhase('windup', t)
           } else {
-            s.dwell -= dt
-            if (s.dwell <= 0) {
-              pickRoam()
-              s.dwell = 900 + Math.random() * 2400
-            }
+            // heading into a wall — try again once it has turned around
+            nextBreathAt = t + 1200 + Math.random() * 1500
           }
+        }
+      } else if (phase === 'windup') {
+        if (t - phaseT0 >= BREATH_WINDUP_MS) {
+          setPhase('jet', t)
+          emitAcc = 0
+        }
+      } else if (phase === 'jet') {
+        if (t - phaseT0 >= BREATH_JET_MS) setPhase('settle', t)
+      } else if (t - phaseT0 >= BREATH_SETTLE_MS) {
+        setPhase('idle', t)
+        nextBreathAt = t + breathGap()
+      }
+
+      /* -- flight -- */
+      if (m !== 'sleep') {
+        if (phase !== 'idle') {
+          // holds its heading and glides on, checked by its own breath
+          const glide = phase === 'jet' ? 12 : phase === 'windup' ? 22 : 30
+          s.x += s.facing * glide * (dt / 1000)
         } else {
-          const speed = m === 'roam' ? 62 : 300
-          const sp = speed * (dt / 1000)
-          s.x += (dx / d) * sp
-          s.y += (dy / d) * sp
-          if (Math.abs(dx) > 40) s.facing = dx < 0 ? -1 : 1
+          const dx = s.tx - s.x
+          const dy = s.ty - s.y
+          const d = Math.hypot(dx, dy)
+          if (d < 10) {
+            if (m === 'approach') {
+              s.x = s.tx
+              s.y = s.ty
+              s.facing = 1 // sleep frames face left natively — no flip
+              switchMode('sleep')
+            } else if (m === 'depart') {
+              switchMode('roam')
+            } else {
+              s.dwell -= dt
+              if (s.dwell <= 0) {
+                pickRoam()
+                s.dwell = 900 + Math.random() * 2400
+              }
+            }
+          } else {
+            const speed = m === 'roam' ? 62 : 300
+            const sp = speed * (dt / 1000)
+            s.x += (dx / d) * sp
+            s.y += (dy / d) * sp
+            if (Math.abs(dx) > 40) s.facing = dx < 0 ? -1 : 1
+          }
         }
       }
+
+      /* -- fire: emit, simulate, then draw if there is a surface -- */
+      // ignition swells, the jet sputters out at the end
+      const ju = phase === 'jet' ? (t - phaseT0) / BREATH_JET_MS : 0
+      const power = phase === 'jet' ? Math.min(1, ju / 0.08) * Math.min(1, (1 - ju) / 0.2) : 0
+      if (phase === 'jet') {
+        emitAcc += dt
+        while (emitAcc >= 12) {
+          emitAcc -= 12
+          const n = Math.max(1, Math.round(6 * power))
+          for (let k = 0; k < n; k++) spawn(1, power)
+          if (Math.random() < 0.55) spawn(2, power)
+          if (Math.random() < 0.5 * power) spawn(3, power)
+        }
+      }
+      simulate(dt)
+      if (canvasLive) {
+        const ctx = fireRef.current?.getContext('2d')
+        if (ctx && (inkOnCanvas || aliveCount > 0 || phase === 'jet')) draw(ctx, t, power)
+      }
+      // reachable from every frame, drawn or not
+      if (canvasLive && phase === 'idle' && aliveCount === 0) sleepCanvas()
+
       if (wrapRef.current) {
         wrapRef.current.style.transform = `translate3d(${s.x}px, ${s.y}px, 0)`
       }
@@ -3068,33 +3721,52 @@ function DragonLayer() {
     }
     raf = requestAnimationFrame(loop)
 
+    if (import.meta.env.DEV) {
+      // e2e hook: breathe on the next frame, clearance or not
+      ;(window as unknown as { __dragon?: unknown }).__dragon = {
+        breathe: () => {
+          forceNext = true
+          nextBreathAt = 0
+        },
+      }
+    }
+
     return () => {
       clearInterval(watch)
       cancelAnimationFrame(raf)
+      window.removeEventListener('resize', sizeCanvas)
+      if (import.meta.env.DEV) delete (window as unknown as { __dragon?: unknown }).__dragon
     }
   }, [reduced])
 
   if (reduced) return null
   return (
-    <div
-      ref={wrapRef}
-      className={`tb-dragon-layer mode-${mode}${burp ? ' burping' : ''}`}
-      aria-hidden="true"
-    >
-      <div ref={flipRef} className="tb-dragon-flip">
-        <div className="tb-dragon-bob">
-          <div className="tb-dragon-sprite fly" />
-          {/* fire breath every 30s while airborne */}
-          <span className="tb-dragon-fire" />
-          <div className="tb-dragon-sprite sleep" />
-          {burp && <span className="tb-dragon-burp" />}
-          <span className="tb-dragon-zzz">
-            <i>z</i>
-            <i>z</i>
-            <i>z</i>
-          </span>
+    <>
+      {/* The jet lives on its own canvas in page space: it must not be
+          clipped by the 220px dragon box, nor squashed by the sprite flip. */}
+      <canvas ref={fireRef} className="tb-dragon-fire-canvas" aria-hidden="true" />
+      <div
+        ref={wrapRef}
+        className={`tb-dragon-layer mode-${mode}${breathing ? ' breathing' : ''}`}
+        style={{ '--breath': `${BREATH_TOTAL_MS}ms` } as Vars}
+        aria-hidden="true"
+      >
+        <div ref={flipRef} className="tb-dragon-flip">
+          <div className="tb-dragon-bob">
+            <div className="tb-dragon-recoil">
+              <div className="tb-dragon-sprite fly" />
+              {/* zero-size anchor on the lips: the flame starts here */}
+              <span ref={mouthRef} className="tb-dragon-mouth" />
+              <div className="tb-dragon-sprite sleep" />
+              <span className="tb-dragon-zzz">
+                <i>z</i>
+                <i>z</i>
+                <i>z</i>
+              </span>
+            </div>
+          </div>
         </div>
       </div>
-    </div>
+    </>
   )
 }

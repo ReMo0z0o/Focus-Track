@@ -3121,8 +3121,15 @@ input, select {
   .tb-vent-ember,
   .tb-st-fog,
   .tb-st-dust,
+  .tb-st-drips,
+  .tb-st-room,
   .tb-dragon-layer {
     display: none;
+  }
+
+  /* the breath loop writes display inline while it runs */
+  .tb-dragon-fire-canvas {
+    display: none !important;
   }
 }
 
@@ -3992,19 +3999,82 @@ input, select {
   transform-origin: 24px 116px;
 }
 
-.tb-st-artist[data-phase='enter'] .sa-legs,
-.tb-st-artist[data-phase='exit'] .sa-legs {
-  animation: tb-st-walk 0.52s ease-in-out infinite alternate;
-}
-
-.tb-st-artist .sa-legs {
+/* A real stride: each leg swings from its own hip, half a cycle apart,
+   one step per 520ms — the same beat the walk loop lifts the body on. */
+.tb-st-artist .sa-leg {
   transform-box: view-box;
-  transform-origin: 76px 168px;
 }
 
-@keyframes tb-st-walk {
-  from { transform: rotate(-6deg); }
-  to { transform: rotate(6deg); }
+.tb-st-artist .sa-leg.back { transform-origin: 66px 168px; }
+.tb-st-artist .sa-leg.front { transform-origin: 88px 168px; }
+
+.tb-st-artist[data-phase='enter'] .sa-leg,
+.tb-st-artist[data-phase='exit'] .sa-leg {
+  animation: tb-st-stride 0.52s ease-in-out infinite alternate;
+}
+
+.tb-st-artist[data-phase='enter'] .sa-leg.front,
+.tb-st-artist[data-phase='exit'] .sa-leg.front {
+  animation-delay: -0.52s;
+}
+
+@keyframes tb-st-stride {
+  from { transform: rotate(-9deg); }
+  to { transform: rotate(9deg); }
+}
+
+/* On arrival: a glance over one shoulder, then the other. */
+.tb-st-artist .sa-head {
+  transform-box: view-box;
+  transform-origin: 78px 62px;
+}
+
+.tb-st-artist[data-phase='look'] .sa-head {
+  animation: tb-st-look 1.15s ease-in-out both;
+}
+
+@keyframes tb-st-look {
+  0% { transform: translateX(0) rotate(0deg); }
+  26%, 44% { transform: translateX(-7px) rotate(-7deg); }
+  70%, 86% { transform: translateX(6px) rotate(6deg); }
+  100% { transform: translateX(0) rotate(0deg); }
+}
+
+/* Painting: the wrist flicks with each stroke on top of the arm's sweep. */
+.tb-st-artist[data-phase='spray'] .sa-forearm {
+  animation: tb-st-wrist 0.36s ease-in-out infinite alternate;
+}
+
+@keyframes tb-st-wrist {
+  from { transform: rotate(-4deg); }
+  to { transform: rotate(4deg); }
+}
+
+/* Admiring: a step back from the wall, head cocked at the work — and the
+   step is kept for the walk out. */
+.tb-st-artist-svg {
+  transform-origin: 50% 100%;
+}
+
+.tb-st-artist[data-phase='admire'] .tb-st-artist-svg {
+  animation: tb-st-stepback 0.9s ease-out forwards;
+}
+
+.tb-st-artist[data-phase='exit'] .tb-st-artist-svg {
+  transform: translateY(3px) scale(1.04);
+}
+
+@keyframes tb-st-stepback {
+  to { transform: translateY(3px) scale(1.04); }
+}
+
+.tb-st-artist[data-phase='admire'] .sa-head {
+  animation: tb-st-tilt 1.5s ease-in-out both;
+}
+
+@keyframes tb-st-tilt {
+  0%, 100% { transform: rotate(0deg); }
+  35%, 80% { transform: translateX(2px) rotate(7deg); }
 }
 
 .tb-st-artist[data-phase='enter'] {
@@ -4065,6 +4135,392 @@ input, select {
 
 .tb-st-drop {
   background: #e8eef2;
+}
+
+/* Wet paint: a brightened copy of a fresh piece laid over it and faded
+   out as the paint dries. The filter is rasterised once on a static
+   layer; only its opacity moves. */
+.tb-st-wet {
+  position: absolute;
+  inset: 0;
+  filter: brightness(1.55) saturate(1.25);
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
+  animation: tb-st-dry 16s ease-out forwards;
+}
+
+@keyframes tb-st-dry {
+  0% { opacity: 0.6; }
+  100% { opacity: 0; }
+}
+
+/* ---- the room between visits (StreetAmbience) ---- */
+
+.tb-st-room {
+  position: absolute;
+  inset: 0;
+}
+
+/* A passing train knocks the lamp on its flex (the Lamp component adds a
+   stutter of the bulb). Only the small lamp swings: the beam and the pool
+   of light are blurred, and moving a blurred layer makes the compositor
+   re-run the blur every frame — measured at 50ms/frame, the whole budget
+   three times over. At ±5° the bulb travels ~5px; the beam never shows it. */
+.tb-st-lamp {
+  transform-origin: 50% 0;
+}
+
+:root[data-st-rumble] .tb-st-lamp {
+  animation: tb-st-swing 3.6s cubic-bezier(0.25, 0.1, 0.25, 1) both;
+}
+
+@keyframes tb-st-swing {
+  0% { transform: rotate(0deg); }
+  10% { transform: rotate(5deg); }
+  24% { transform: rotate(-4deg); }
+  40% { transform: rotate(3deg); }
+  56% { transform: rotate(-2deg); }
+  72% { transform: rotate(1.2deg); }
+  86% { transform: rotate(-0.5deg); }
+  100% { transform: rotate(0deg); }
+}
+
+/* The carriages' lit windows strobing across the wall: window-shaped
+   patches of cold light (soft sides in the gradient stops, crisp top and
+   bottom like a real window frame), slid across once. No mask: masking a
+   moving layer costs a pass per frame. */
+.tb-st-strobe {
+  position: absolute;
+  top: 10vh;
+  left: 0;
+  width: 50vw;
+  height: 32vh;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 24px,
+    rgba(196, 214, 240, 0.17) 48px 96px,
+    transparent 120px 170px
+  );
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: tb-st-strobe 3.4s linear forwards;
+}
+
+.tb-st-room[data-dir='-1'] .tb-st-strobe {
+  animation-name: tb-st-strobe-rev;
+}
+
+@keyframes tb-st-strobe {
+  0% { transform: translate3d(-55vw, 0, 0); opacity: 0; }
+  15%, 82% { opacity: 1; }
+  100% { transform: translate3d(105vw, 0, 0); opacity: 0; }
+}
+
+@keyframes tb-st-strobe-rev {
+  0% { transform: translate3d(105vw, 0, 0); opacity: 0; }
+  15%, 82% { opacity: 1; }
+  100% { transform: translate3d(-55vw, 0, 0); opacity: 0; }
+}
+
+/* Grit shaken off the beam: each sheet is a scatter of specks painted
+   once as background dots, then dropped as a single layer. */
+.tb-st-grit-sheet {
+  position: absolute;
+  left: 12vw;
+  top: 5vh;
+  width: 76vw;
+  height: 9vh;
+  background-repeat: no-repeat;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: tb-st-grit-fall 2s cubic-bezier(0.5, 0, 1, 0.6) both;
+}
+
+.tb-st-grit-sheet.a {
+  background-image:
+    radial-gradient(circle, rgba(222, 206, 180, 0.95) 0 1.3px, transparent 1.9px),
+    radial-gradient(circle, rgba(222, 206, 180, 0.8) 0 1px, transparent 1.6px),
+    radial-gradient(circle, rgba(222, 206, 180, 0.9) 0 1.6px, transparent 2.2px),
+    radial-gradient(circle, rgba(222, 206, 180, 0.8) 0 1px, transparent 1.6px),
+    radial-gradient(circle, rgba(222, 206, 180, 0.95) 0 1.3px, transparent 1.9px),
+    radial-gradient(circle, rgba(222, 206, 180, 0.85) 0 1.1px, transparent 1.7px),
+    radial-gradient(circle, rgba(222, 206, 180, 0.9) 0 1.5px, transparent 2.1px),
+    radial-gradient(circle, rgba(222, 206, 180, 0.8) 0 1px, transparent 1.6px),
+    radial-gradient(circle, rgba(222, 206, 180, 0.9) 0 1.2px, transparent 1.8px),
+    radial-gradient(circle, rgba(222, 206, 180, 0.85) 0 1.4px, transparent 2px);
+  background-size: 5px 5px;
+  background-position: 4% 10%, 13% 64%, 22% 30%, 34% 88%, 41% 14%, 52% 52%, 61% 22%, 70% 76%, 82% 36%, 93% 60%;
+}
+
+.tb-st-grit-sheet.b {
+  top: 3vh;
+  background-image:
+    radial-gradient(circle, rgba(210, 196, 172, 0.85) 0 1px, transparent 1.6px),
+    radial-gradient(circle, rgba(210, 196, 172, 0.9) 0 1.3px, transparent 1.9px),
+    radial-gradient(circle, rgba(210, 196, 172, 0.8) 0 1px, transparent 1.6px),
+    radial-gradient(circle, rgba(210, 196, 172, 0.9) 0 1.5px, transparent 2.1px),
+    radial-gradient(circle, rgba(210, 196, 172, 0.85) 0 1.1px, transparent 1.7px),
+    radial-gradient(circle, rgba(210, 196, 172, 0.8) 0 1px, transparent 1.6px),
+    radial-gradient(circle, rgba(210, 196, 172, 0.9) 0 1.3px, transparent 1.9px),
+    radial-gradient(circle, rgba(210, 196, 172, 0.85) 0 1.2px, transparent 1.8px);
+  background-size: 5px 5px;
+  background-position: 8% 70%, 18% 24%, 29% 50%, 45% 80%, 56% 18%, 66% 44%, 77% 12%, 88% 84%;
+  animation-name: tb-st-grit-fall-b;
+  animation-duration: 2.6s;
+  animation-delay: 0.35s;
+}
+
+@keyframes tb-st-grit-fall {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  8% { opacity: calc(0.45 + 0.55 * var(--lamp, 1)); }
+  100% { transform: translate3d(10px, 74vh, 0); opacity: 0.15; }
+}
+
+@keyframes tb-st-grit-fall-b {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  8% { opacity: calc(0.4 + 0.5 * var(--lamp, 1)); }
+  100% { transform: translate3d(-12px, 76vh, 0); opacity: 0.1; }
+}
+
+/* A car outside: twin headlight beams raking through a high window. */
+.tb-st-headlights {
+  position: absolute;
+  top: -10vh;
+  left: 0;
+  width: 30vw;
+  height: 110vh;
+  background: radial-gradient(
+    50% 50% at 50% 50%,
+    rgba(255, 238, 205, 0.15),
+    rgba(255, 230, 190, 0.06) 45%,
+    transparent 70%
+  );
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: tb-st-sweep 2.9s cubic-bezier(0.45, 0.05, 0.55, 0.95) forwards;
+}
+
+.tb-st-headlights::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 14vw;
+  width: 100%;
+  height: 100%;
+  background: inherit;
+}
+
+.tb-st-room[data-dir='-1'] .tb-st-headlights {
+  animation-name: tb-st-sweep-rev;
+}
+
+@keyframes tb-st-sweep {
+  0% { transform: translate3d(-45vw, 0, 0) skewX(-16deg); opacity: 0; }
+  20%, 78% { opacity: 1; }
+  100% { transform: translate3d(112vw, 0, 0) skewX(-16deg); opacity: 0; }
+}
+
+@keyframes tb-st-sweep-rev {
+  0% { transform: translate3d(112vw, 0, 0) skewX(16deg); opacity: 0; }
+  20%, 78% { opacity: 1; }
+  100% { transform: translate3d(-45vw, 0, 0) skewX(16deg); opacity: 0; }
+}
+
+/* The rat: its run is scripted in JS; CSS does the legs, tail and sniff. */
+.tb-st-rat {
+  position: absolute;
+  left: 0;
+  bottom: 13.5vh;
+  width: 64px;
+  height: 26px;
+  transform: translate3d(-200px, 0, 0); /* off-stage until the first frame */
+  will-change: transform;
+}
+
+.tb-st-rat-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.6));
+}
+
+.tb-st-rat .rat-legs,
+.tb-st-rat .rat-tail,
+.tb-st-rat .rat-body {
+  transform-box: fill-box;
+}
+
+.tb-st-rat .rat-legs {
+  transform-origin: 50% 0;
+}
+
+.tb-st-rat.running .rat-legs.back {
+  animation: tb-st-scurry 0.12s linear infinite alternate;
+}
+
+.tb-st-rat.running .rat-legs.front {
+  animation: tb-st-scurry 0.12s linear infinite alternate-reverse;
+}
+
+@keyframes tb-st-scurry {
+  from { transform: rotate(-22deg); }
+  to { transform: rotate(22deg); }
+}
+
+.tb-st-rat .rat-tail {
+  transform-origin: 100% 0;
+  animation: tb-st-tail 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes tb-st-tail {
+  from { transform: rotate(-6deg); }
+  to { transform: rotate(8deg); }
+}
+
+/* stopped: nose up, sniffing the air */
+.tb-st-rat:not(.running) .rat-body {
+  transform-origin: 20% 80%;
+  animation: tb-st-sniff 0.34s ease-in-out infinite alternate;
+}
+
+@keyframes tb-st-sniff {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(-4deg) translateY(-0.6px); }
+}
+
+/* Steam vented from the pipe's flange (35vw, ~9.5vh): soft puffs whose
+   edges live in the gradient, so nothing here needs a blur. */
+.tb-st-steam {
+  position: absolute;
+  left: 35vw;
+  top: 9.5vh;
+  margin: -12px 0 0 -12px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(228, 234, 242, 0.5),
+    rgba(228, 234, 242, 0.2) 45%,
+    transparent 70%
+  );
+  opacity: 0;
+  will-change: transform, opacity;
+  animation-name: tb-st-steam;
+  animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1);
+  animation-fill-mode: both;
+}
+
+@keyframes tb-st-steam {
+  0% { transform: translate3d(0, 0, 0) scale(0.25); opacity: 0; }
+  14% { opacity: 0.9; }
+  100% { transform: translate3d(var(--dx, 0px), var(--dy, -80px), 0) scale(1.6); opacity: 0; }
+}
+
+/* ---- the weeping pipe (always on) ----
+   The pipe's underside sits at 139/800 of a 62vh drawing = 10.8vh; the
+   rusted joints are at 356/1200 and 761/1200 of the width. Each drop
+   swells, lets go, falls under gravity and rings the puddle at the wall
+   foot (82.4vh). The fall itself always takes ~0.75s, whatever the
+   period, so the two drips share one physics. */
+.tb-st-drips {
+  inset: 0;
+}
+
+.tb-st-drips > span {
+  position: absolute;
+}
+
+.tb-st-drips .d1 { left: 29.7vw; }
+.tb-st-drips .d2 { left: 63.4vw; }
+
+.tb-st-drip-drop {
+  top: 10.6vh;
+  width: 3px;
+  height: 5px;
+  margin-left: -1.5px;
+  border-radius: 50% 50% 55% 55% / 40% 40% 60% 60%;
+  background: linear-gradient(180deg, rgba(200, 214, 228, 0.5), rgba(232, 242, 252, 0.92));
+  box-shadow: 0 0 3px rgba(220, 235, 250, 0.35);
+  transform-origin: 50% 0;
+  opacity: 0;
+  animation: tb-st-drip-a 4.6s linear infinite;
+}
+
+.tb-st-drip-drop.d2 {
+  animation: tb-st-drip-b 6.9s linear -2.3s infinite;
+}
+
+/* 4.6s period: swell 0-58%, fall 58-74% (0.74s) */
+@keyframes tb-st-drip-a {
+  0% { transform: translate3d(0, 0, 0) scale(0.2, 0.3); opacity: 0; }
+  10% { opacity: 0.85; }
+  58% {
+    transform: translate3d(0, 0, 0) scale(1, 1.25);
+    opacity: 0.9;
+    animation-timing-function: cubic-bezier(0.5, 0, 1, 0.5);
+  }
+  74% { transform: translate3d(0, 71.6vh, 0) scale(0.8, 1.6); opacity: 0.9; }
+  75%, 100% { transform: translate3d(0, 71.6vh, 0) scale(0); opacity: 0; }
+}
+
+/* 6.9s period: swell 0-68%, fall 68-78.7% (0.74s) */
+@keyframes tb-st-drip-b {
+  0% { transform: translate3d(0, 0, 0) scale(0.2, 0.3); opacity: 0; }
+  10% { opacity: 0.85; }
+  68% {
+    transform: translate3d(0, 0, 0) scale(1, 1.25);
+    opacity: 0.9;
+    animation-timing-function: cubic-bezier(0.5, 0, 1, 0.5);
+  }
+  78.7% { transform: translate3d(0, 71.6vh, 0) scale(0.8, 1.6); opacity: 0.9; }
+  79.5%, 100% { transform: translate3d(0, 71.6vh, 0) scale(0); opacity: 0; }
+}
+
+.tb-st-ripple {
+  top: 82.6vh;
+  width: 34px;
+  height: 7px;
+  margin: -3.5px 0 0 -17px;
+  border-radius: 50%;
+  border: 1px solid rgba(210, 226, 240, 0.5);
+  opacity: 0;
+  animation: tb-st-ripple-a 4.6s linear infinite;
+}
+
+.tb-st-ripple.d2 {
+  animation: tb-st-ripple-b 6.9s linear -2.3s infinite;
+}
+
+@keyframes tb-st-ripple-a {
+  0%, 74% { transform: scale(0.1); opacity: 0; }
+  75% { transform: scale(0.2); opacity: calc(0.35 + 0.5 * var(--lamp, 1)); }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+
+@keyframes tb-st-ripple-b {
+  0%, 78.7% { transform: scale(0.1); opacity: 0; }
+  79.5% { transform: scale(0.2); opacity: calc(0.35 + 0.5 * var(--lamp, 1)); }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+
+/* the puddle the drips have been filling for years */
+.tb-st-puddle {
+  top: 82.6vh;
+  width: 90px;
+  height: 12px;
+  margin: -6px 0 0 -45px;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(150, 170, 195, calc(0.06 + 0.12 * var(--lamp, 1))),
+    rgba(18, 22, 28, 0.4) 70%,
+    transparent
+  );
+}
+
+.tb-st-puddle.d2 {
+  width: 64px;
+  margin-left: -32px;
 }
 
 /* Phones: drop the heaviest sheet and shrink the rest of the blur
@@ -5245,83 +5701,66 @@ input, select {
   50% { opacity: 0.85; }
 }
 
-/* ---- dragon fire ---- */
+/* ---- dragon fire ----
+   The jet is drawn in page space by DragonLayer's rAF loop on its own
+   canvas, so it can reach across the screen and stay welded to the mouth
+   whatever the sprite's flip, bob or recoil. The canvas sits under the
+   dragon (same z, earlier in the DOM), so the lips overlap the flame's
+   root the way a mouth would. Hidden until a breath starts: a live
+   full-screen canvas costs a composite every frame even when empty. */
+.tb-dragon-fire-canvas {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: -1;
+  pointer-events: none;
+  display: none;
+}
 
-/* airborne breath: a cone bursting from the mouth every 30 seconds */
-.tb-dragon-fire {
+/* recoil gets its own wrapper so the idle bob can simply pause under it
+   — swapping the bob's animation instead would snap it back to 0 */
+.tb-dragon-recoil {
   position: absolute;
-  left: 195px;
-  top: 42px;
-  width: 96px;
-  height: 34px;
-  background: radial-gradient(
-    ellipse at 6% 50%,
-    rgba(255, 242, 175, 0.95),
-    rgba(255, 192, 84, 0.85) 28%,
-    rgba(255, 112, 30, 0.75) 54%,
-    rgba(202, 52, 10, 0.4) 75%,
-    transparent 86%
-  );
-  filter: blur(2px);
-  transform-origin: 0% 50%;
-  transform: scaleX(0.1) scaleY(0.5);
-  opacity: 0;
-  animation: dragon-fire 30s linear infinite;
+  inset: 0;
+  transform-origin: 50% 55%;
 }
 
-.tb-dragon-layer.mode-sleep .tb-dragon-fire { display: none; }
-
-@keyframes dragon-fire {
-  0%, 93.2% { opacity: 0; transform: scaleX(0.1) scaleY(0.5); }
-  94% { opacity: 1; transform: scaleX(1.06) scaleY(1); }
-  95.2% { transform: scaleX(0.9) scaleY(0.84); }
-  96.4% { opacity: 0.95; transform: scaleX(1.12) scaleY(1.05); }
-  97.6%, 100% { opacity: 0; transform: scaleX(0.15) scaleY(0.5); }
-}
-
-/* sleep burp: startled jolt + a flame puff out of the snout (faces left) */
-.tb-dragon-burp {
+/* On the lips of the open-jaw frame (fly frame 6: snout tip measured at
+   216,82 in layer space, the jaw opening just under and behind it). */
+.tb-dragon-mouth {
   position: absolute;
-  left: -64px;
-  top: 76px;
-  width: 86px;
-  height: 30px;
-  background: radial-gradient(
-    ellipse at 94% 50%,
-    rgba(255, 242, 175, 0.95),
-    rgba(255, 192, 84, 0.85) 28%,
-    rgba(255, 112, 30, 0.75) 54%,
-    rgba(202, 52, 10, 0.4) 75%,
-    transparent 86%
-  );
-  filter: blur(2px);
-  transform-origin: 100% 50%;
-  animation: dragon-burp 1.7s ease-out forwards;
+  left: 208px;
+  top: 91px;
+  width: 0;
+  height: 0;
 }
 
-@keyframes dragon-burp {
-  0% { opacity: 0; transform: scaleX(0.1); }
-  16% { opacity: 1; transform: scaleX(1.08); }
-  38% { transform: scaleX(0.9); }
-  58% { opacity: 0.95; transform: scaleX(1.06); }
-  100% { opacity: 0; transform: scaleX(0.18); }
+/* While breathing, hold the flap on that open-jaw frame: 6 x 220px. */
+.tb-dragon-layer.breathing .tb-dragon-sprite.fly {
+  animation: none;
+  background-position: -1320px 0;
 }
 
-.tb-dragon-layer.burping .tb-dragon-sprite.sleep {
-  animation:
-    dragon-breathe 1.6s steps(6) infinite,
-    dragon-startle 1.7s ease-in-out;
+.tb-dragon-layer.breathing .tb-dragon-bob {
+  animation-play-state: paused;
 }
 
-@keyframes dragon-startle {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  12% { transform: translateY(-7px) rotate(-3deg); }
-  32% { transform: translateY(-5px) rotate(-2deg); }
-  56% { transform: translateY(-6px) rotate(-2.4deg); }
-  82% { transform: translateY(-1px) rotate(0deg); }
+/* Timeline mirrors BREATH_WINDUP/JET/SETTLE (420 / 1600 / 480ms): rear
+   back with the head up, lunge as the jet fires, get shoved back by it,
+   then settle. Local space, so the mirror flip handles facing left. */
+.tb-dragon-layer.breathing .tb-dragon-recoil {
+  animation: dragon-breath-recoil var(--breath, 2500ms) ease-out;
 }
 
-.tb-dragon-layer.burping .tb-dragon-zzz { opacity: 0; }
+@keyframes dragon-breath-recoil {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  14% { transform: translate(-7px, -5px) rotate(-6deg); }
+  17% { transform: translate(5px, 2px) rotate(3deg); }
+  24% { transform: translate(-3px, 1px) rotate(2deg); }
+  52% { transform: translate(-6px, 2px) rotate(2.6deg); }
+  80% { transform: translate(-4px, 1px) rotate(1.6deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
 
 /* no bob during the final approach — the landing must not snap */
 .tb-dragon-layer.mode-approach .tb-dragon-bob { animation: none; }
