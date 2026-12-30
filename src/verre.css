@@ -175,3 +175,20 @@ body:has(.bilan) .toast-stack{display:none}
 /* grades : l'image fixe reste tant que l'emblème animé n'a pas été vu à l'écran. Un grade à gagner se montre en entier. */
 canvas[data-vivant]{background-image:none!important}
 .emblem3d.locked{filter:drop-shadow(0 24px 44px rgb(0 0 0/.55));opacity:1}
+/* avant le décor animé, ou s'il ne charge pas */
+#ciel{background:var(--bg) url(/fg/amber.webp) center/cover}
+[data-theme=ember] #ciel{background-image:url(/fg/ember.webp)}
+[data-theme=forest] #ciel{background-image:url(/fg/forest.webp)}
+[data-theme=ocean] #ciel{background-image:url(/fg/ocean.webp)}
+[data-theme=violet] #ciel{background-image:url(/fg/violet.webp)}
+[data-theme=aurora] #ciel{background-image:url(/fg/aurora.webp)}
+[data-theme=abyss] #ciel{background-image:url(/fg/abyss.webp)}
+[data-theme=dragon] #ciel{background-image:url(/fg/dragon.webp)}
+[data-theme=fire] #ciel{background-image:url(/fg/fire.webp)}
+[data-theme=future] #ciel{background-image:url(/fg/future.webp)}
+[data-theme=jungle] #ciel{background-image:url(/fg/jungle.webp)}
+[data-theme=polar] #ciel{background-image:url(/fg/polar.webp)}
+[data-theme=sakura] #ciel{background-image:url(/fg/sakura.webp)}
+[data-theme=space] #ciel{background-image:url(/fg/space.webp)}
+[data-theme=storm] #ciel{background-image:url(/fg/storm.webp)}
+[data-theme=street] #ciel{background-image:url(/fg/street.webp)}

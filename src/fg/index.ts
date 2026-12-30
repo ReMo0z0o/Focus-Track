@@ -32,7 +32,24 @@ declare global {
 
 let loading: Promise<void> | undefined
 
+/** One file refused while the page loads should not leave it without light or grades. */
+const RETRY_AFTER_MS = [1000, 4000, 12000]
+
+async function fetchFg(attempt = 0): Promise<void> {
+  try {
+    await Promise.all([import('./scene.js'), import('./embleme.js')])
+  } catch (error) {
+    const wait = RETRY_AFTER_MS[attempt]
+    if (wait === undefined) {
+      console.error('Backdrop and emblems could not be loaded:', error)
+      return new Promise(() => {}) // the still pictures stay
+    }
+    await new Promise((resolve) => setTimeout(resolve, wait))
+    return fetchFg(attempt + 1)
+  }
+}
+
 export function loadFg(): Promise<void> {
-  loading ??= Promise.all([import('./scene.js'), import('./embleme.js')]).then(() => undefined)
+  loading ??= fetchFg()
   return loading
 }
