@@ -87,7 +87,7 @@ export function StatsView() {
     if (period === 'day') {
       return hourlyBuckets(inPeriod, now).map((b) => ({
         label: `${b.hour}h`,
-        detail: `${b.hour}:00 – ${b.hour + 1}:00`,
+        detail: `${b.hour}:00 to ${b.hour + 1}:00`,
         focus: b.focus,
         idle: b.idle,
       }))
@@ -205,7 +205,7 @@ export function StatsView() {
           <div className="tile-value">
             {favoriteThreshold !== null
               ? fmtThresholdMinutes(favoriteThreshold)
-              : '—'}
+              : 'n/a'}
           </div>
           <div className="tile-hint">
             {favoriteThreshold !== null
@@ -219,13 +219,13 @@ export function StatsView() {
       <div className="charts-grid">
         <div className="card">
           <h2 className="card-title">
-            Concentration — last {CONCENTRATION_DAYS[period]} days
+            Concentration, last {CONCENTRATION_DAYS[period]} days
           </h2>
           <ConcentrationChart points={concentrationPoints} />
         </div>
         <div className="card">
           <h2 className="card-title">
-            Focus vs pause —{' '}
+            Focus vs pause, {' '}
             {period === 'day' ? 'today by hour' : period === 'week' ? 'last 7 days' : 'last 30 days'}
           </h2>
           <FocusPauseChart buckets={stackedBuckets} />
@@ -300,7 +300,7 @@ function SessionList({
         <div className="chart-empty">
           {sessions.length === 0
             ? 'No sessions yet. Start one from the Session page.'
-            : `Nothing in the last ${SESSION_LIST_DAYS} days — older sessions still count in the charts above.`}
+            : `Nothing in the last ${SESSION_LIST_DAYS} days, older sessions still count in the charts above.`}
         </div>
       </div>
     )

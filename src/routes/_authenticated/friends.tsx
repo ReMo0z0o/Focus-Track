@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useServerFn } from '@tanstack/react-start'
 import {
   getFriends,
@@ -15,7 +15,8 @@ import type {
   FriendsOverview,
   FriendshipEntry,
 } from '@/lib/friends.functions'
-import { normalizeMilestones } from '@/lib/rewards'
+import { getProfile, getRecentSessions } from '@/lib/sessions.functions'
+import { computeMilestones, mergeMilestones, normalizeMilestones } from '@/lib/rewards'
 import {
   APP_LOCALE,
   DAILY_GOAL_SECONDS,
@@ -122,86 +123,91 @@ function FriendsPage() {
   }
 
   return (
-    <div>
-      <h1 className="page-title">Friends</h1>
-      <p className="page-sub">
-        Add focus buddies by username. Friends see each other's stats — best
-        grade, badges and focus time.
-      </p>
+    <div className="amis">
+      <div className="entete">
+        <div>
+          <h1 className="page-title">Friends</h1>
+          <p className="page-sub">This week, you and the people you work alongside.</p>
+        </div>
+        <AddFriendCard overview={overview} onAdd={(username) => sendMutation.mutate(username)} adding={sendMutation.isPending} />
+      </div>
 
-      <AddFriendCard
-        overview={overview}
-        onAdd={(username) => sendMutation.mutate(username)}
-        adding={sendMutation.isPending}
-      />
-
-      {overview && overview.incoming.length > 0 && (
-        <section className="card mt-3" aria-label="Incoming friend requests">
-          <h2 className="card-title">
-            Requests <span className="count-pill">{overview.incoming.length}</span>
-          </h2>
-          {overview.incoming.map((entry) => (
-            <div key={entry.friendshipId} className="friend-row">
-              <Avatar id={entry.user.avatar} size={40} />
-              <div className="fr-id">
-                <span className="fr-name">@{entry.user.username}</span>
-                <span className="fr-sub">wants to be focus buddies</span>
-              </div>
-              <span className="spacer" />
-              <button
-                type="button"
-                className="btn btn-primary btn-sm"
-                disabled={respondMutation.isPending}
-                onClick={() =>
-                  respondMutation.mutate({ id: entry.friendshipId, accept: true })
-                }
-              >
-                Accept
-              </button>
-              <button
-                type="button"
-                className="btn btn-ghost btn-sm"
-                disabled={respondMutation.isPending}
-                onClick={() =>
-                  respondMutation.mutate({ id: entry.friendshipId, accept: false })
-                }
-              >
-                Decline
-              </button>
-            </div>
-          ))}
+      {overview?.incoming.map((entry) => (
+        <section key={entry.friendshipId} className="demande verre" aria-label="Friend request">
+          <Avatar id={entry.user.avatar} size={52} />
+          <p><b>@{entry.user.username}</b> wants to follow your weeks, and share theirs.</p>
+          <button type="button" className="btn btn-ghost" disabled={respondMutation.isPending} onClick={() => respondMutation.mutate({ id: entry.friendshipId, accept: false })}>Decline</button>
+          <button type="button" className="btn btn-primary" disabled={respondMutation.isPending} onClick={() => respondMutation.mutate({ id: entry.friendshipId, accept: true })}>Accept</button>
         </section>
-      )}
+      ))}
 
-      <FriendList
+      <Classement
         friends={overview?.friends ?? []}
+        outgoing={overview?.outgoing ?? []}
         onRemove={(id) => removeMutation.mutate(id)}
         removing={removeMutation.isPending}
       />
+    </div>
+  )
+}
 
-      {overview && overview.outgoing.length > 0 && (
-        <section className="card mt-3" aria-label="Outgoing friend requests">
-          <h2 className="card-title">Sent — waiting for an answer</h2>
-          {overview.outgoing.map((entry) => (
-            <div key={entry.friendshipId} className="friend-row">
-              <Avatar id={entry.user.avatar} size={40} />
-              <div className="fr-id">
-                <span className="fr-name">@{entry.user.username}</span>
-                <span className="fr-sub">pending</span>
-              </div>
-              <span className="spacer" />
-              <button
-                type="button"
-                className="btn btn-ghost btn-sm"
-                disabled={removeMutation.isPending}
-                onClick={() => removeMutation.mutate(entry.friendshipId)}
-              >
-                Cancel
-              </button>
-            </div>
-          ))}
-        </section>
-      )}
+const semaineDe = (sessions: any[]) => summarize(filterSince(sessions, new Date(startOfDay(new Date()).getTime() - 6 * 86_400_000))).focus
+
+function Classement({ friends, outgoing, onRemove, removing }: { friends: FriendshipEntry[]; outgoing: FriendshipEntry[]; onRemove: (id: string) => void; removing: boolean }) {
+  const getFriendStatsFn = useServerFn(getFriendStats)
+  const getProfileFn = useServerFn(getProfile)
+  const getRecentSessionsFn = useServerFn(getRecentSessions)
+  const moi = useQuery({ queryKey: ['profile'], queryFn: () => getProfileFn() }).data
+  const miennes = useQuery({ queryKey: ['sessions'], queryFn: () => getRecentSessionsFn() }).data ?? []
+  const stats = useQueries({ queries: friends.map((f) => ({ queryKey: ['friend-stats', f.user.id], queryFn: () => getFriendStatsFn({ data: { userId: f.user.id } }), staleTime: 60_000 })) })
+  const [choisi, setChoisi] = useState<string | null>(null)
+  const panneau = useRef<HTMLDivElement>(null)
+
+  const lignes = [
+    ...(moi ? [{ id: 'moi', nom: moi.username ?? 'you', avatar: moi.avatar ?? 'spark', grade: mergeMilestones(normalizeMilestones(moi.milestones), computeMilestones(miennes, new Date())).grade, focus: semaineDe(miennes) }] : []),
+    ...friends.map((f, i) => ({ id: f.user.id, nom: f.user.username, avatar: f.user.avatar, grade: normalizeMilestones(f.user.milestones).grade, focus: semaineDe(stats[i]?.data?.sessions ?? []) })),
+  ].sort((a, b) => b.focus - a.focus)
+  const max = Math.max(1, ...lignes.map((l) => l.focus))
+  const ouvert = friends.find((f) => f.user.id === choisi) ?? friends[0]
+
+  return (
+    <div className="duel">
+      <section className="card" aria-label="This week">
+        <h2 className="card-title">Focus this week</h2>
+        <ol className="rangs">
+          {lignes.map((l, i) => {
+            const contenu = (
+              <>
+                <span className="rang">{i + 1}</span>
+                <Avatar id={l.avatar} size={54} />
+                <span className="qui">
+                  <b>{l.id === 'moi' ? 'You' : `@${l.nom}`}</b>
+                  <small><GradeEmblem level={l.grade} width={24} />{GRADE_NAMES[l.grade]}</small>
+                </span>
+                <span className="heures">{fmtDuration(l.focus)}</span>
+                <span className="piste"><i style={{ width: `${(l.focus / max) * 100}%` }} /></span>
+              </>
+            )
+            return (
+              <li key={l.id}>
+                {l.id === 'moi' ? <div className="rg moi">{contenu}</div> : (
+                  <button type="button" className="rg" aria-pressed={ouvert?.user.id === l.id} onClick={() => { setChoisi(l.id); if (innerWidth < 1000) requestAnimationFrame(() => panneau.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })) }}>{contenu}</button>
+                )}
+              </li>
+            )
+          })}
+        </ol>
+        {friends.length === 0 && <p className="vide">Nobody here yet. Search a username above and send your first request.</p>}
+        {outgoing.length > 0 && (
+          <div className="envois">
+            <h3>Waiting for an answer</h3>
+            {outgoing.map((e) => (
+              <div key={e.friendshipId}><Avatar id={e.user.avatar} size={36} /><span>@{e.user.username}</span><button type="button" className="btn btn-ghost btn-sm" disabled={removing} onClick={() => onRemove(e.friendshipId)}>Cancel</button></div>
+            ))}
+          </div>
+        )}
+      </section>
+      <div ref={panneau} className="fiche">{ouvert && <FriendStatsPanel key={ouvert.user.id} user={ouvert.user} depuis={ouvert.since} onRemove={() => { setChoisi(null); onRemove(ouvert.friendshipId) }} removing={removing} />}</div>
     </div>
   )
 }
@@ -246,12 +252,11 @@ function AddFriendCard({
   const results = searchQuery.data ?? []
 
   return (
-    <section className="card" aria-label="Add a friend">
-      <h2 className="card-title">Add a friend</h2>
+    <section className="chercher" aria-label="Add a friend">
       <input
-        className="input"
+        className="input verre"
         type="search"
-        placeholder="Search by username, e.g. ada.lovelace"
+        placeholder="Add a friend by username"
         autoCapitalize="none"
         autoCorrect="off"
         spellCheck={false}
@@ -260,16 +265,16 @@ function AddFriendCard({
         aria-label="Search users by username"
       />
       {debounced.length >= 2 && (
-        <div className="search-results" role="list">
+        <div className="search-results verre" role="list">
           {searchQuery.isLoading ? (
             <div className="sr-empty">Searching…</div>
           ) : searchQuery.isError ? (
             <div className="sr-empty">
-              Search isn't available right now — try again in a moment.
+              Search isn't available right now, try again in a moment.
             </div>
           ) : results.length === 0 ? (
             <div className="sr-empty">
-              Nobody named “{debounced}” yet — check the spelling?
+              Nobody named “{debounced}” yet, check the spelling?
             </div>
           ) : (
             results.map((user) => {
@@ -318,97 +323,8 @@ function AddFriendCard({
   )
 }
 
-/* ------------------------------------------------------------------ */
-/* Friends list + stats panel                                          */
-/* ------------------------------------------------------------------ */
-
-function FriendList({
-  friends,
-  onRemove,
-  removing,
-}: {
-  friends: FriendshipEntry[]
-  onRemove: (friendshipId: string) => void
-  removing: boolean
-}) {
-  const [openId, setOpenId] = useState<string | null>(null)
-  const [confirmingId, setConfirmingId] = useState<string | null>(null)
-
-  return (
-    <section className="card mt-3" aria-label="Your friends">
-      <h2 className="card-title">Friends ({friends.length})</h2>
-      {friends.length === 0 ? (
-        <div className="chart-empty">
-          No friends yet — search a username above to send your first request.
-        </div>
-      ) : (
-        friends.map((entry) => {
-          const milestones = normalizeMilestones(entry.user.milestones)
-          const open = openId === entry.user.id
-          return (
-            <div key={entry.friendshipId} className="friend-block">
-              <div className="friend-row">
-                <Avatar id={entry.user.avatar} size={44} />
-                <div className="fr-id">
-                  <span className="fr-name">@{entry.user.username}</span>
-                  <span className={`fr-sub grade-${milestones.grade}`}>
-                    <span className="fr-grade">{GRADE_NAMES[milestones.grade]}</span>
-                    {milestones.streak > 0 && (
-                      <> · best streak {milestones.streak}d</>
-                    )}
-                  </span>
-                </div>
-                <span className="spacer" />
-                <button
-                  type="button"
-                  className={`btn btn-sm ${open ? 'btn-primary' : 'btn-ghost'}`}
-                  aria-expanded={open}
-                  onClick={() => setOpenId(open ? null : entry.user.id)}
-                >
-                  {open ? 'Hide stats' : 'View stats'}
-                </button>
-                {confirmingId === entry.friendshipId ? (
-                  <>
-                    <button
-                      type="button"
-                      className="btn btn-danger btn-sm"
-                      autoFocus
-                      disabled={removing}
-                      onClick={() => {
-                        onRemove(entry.friendshipId)
-                        setConfirmingId(null)
-                      }}
-                    >
-                      Confirm
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-ghost btn-sm"
-                      onClick={() => setConfirmingId(null)}
-                    >
-                      Keep
-                    </button>
-                  </>
-                ) : (
-                  <button
-                    type="button"
-                    className="btn btn-ghost btn-sm"
-                    onClick={() => setConfirmingId(entry.friendshipId)}
-                  >
-                    Remove
-                  </button>
-                )}
-              </div>
-              {open && <FriendStatsPanel user={entry.user} />}
-            </div>
-          )
-        })
-      )}
-    </section>
-  )
-}
-
-function FriendStatsPanel({ user }: { user: FriendProfile }) {
+function FriendStatsPanel({ user, depuis, onRemove, removing }: { user: FriendProfile; depuis?: string; onRemove: () => void; removing: boolean }) {
+  const [sur, setSur] = useState(false)
   const getFriendStatsFn = useServerFn(getFriendStats)
   const statsQuery = useQuery({
     queryKey: ['friend-stats', user.id],
@@ -458,72 +374,29 @@ function FriendStatsPanel({ user }: { user: FriendProfile }) {
     sessions: b.sessions.length,
   }))
 
+  const chiffres: [string, string, string][] = [
+    ['Today', fmtDuration(today.focus), fmtSessions(today.sessions)],
+    ['This week', fmtDuration(week.focus), fmtSessions(week.sessions)],
+    ['Best streak', `${milestones.streak} day${milestones.streak === 1 ? '' : 's'}`, `${DAILY_GOAL_SECONDS / 3600}h or more a day`],
+    ['Asks after', favoriteThreshold !== null ? fmtThresholdMinutes(favoriteThreshold) : 'n/a', 'of silence, usually'],
+  ]
   return (
-    <div className={`friend-stats grade-${milestones.grade}`}>
-      <div className="fs-emblem">
-        <GradeEmblem level={milestones.grade} width={92} />
-        <div className="fs-grade-name">{GRADE_NAMES[milestones.grade]}</div>
-        <div className="fs-grade-sub">best grade reached</div>
+    <section className="card" aria-label={`@${user.username}`}>
+      <div className="carte-ami">
+        <Avatar id={user.avatar} size={92} />
+        <div><h2>@{user.username}</h2><p>{GRADE_NAMES[milestones.grade]}{depuis && `, friends since ${new Date(depuis).toLocaleDateString(APP_LOCALE, { month: 'short', day: 'numeric' })}`}</p></div>
+        <GradeEmblem level={milestones.grade} width={112} />
       </div>
-
-      <div className="fs-body">
-        <div className="tile-grid">
-          <div className="tile">
-            <div className="tile-label">Focus today</div>
-            <div className="tile-value accent">{fmtDuration(today.focus)}</div>
-            <div className="tile-hint">{fmtSessions(today.sessions)}</div>
-          </div>
-          <div className="tile">
-            <div className="tile-label">Focus this week</div>
-            <div className="tile-value accent">{fmtDuration(week.focus)}</div>
-            <div className="tile-hint">{fmtSessions(week.sessions)}</div>
-          </div>
-          <div className="tile">
-            <div className="tile-label">Best streak</div>
-            <div className="tile-value">
-              {milestones.streak}
-              <span style={{ fontSize: '0.9rem' }}> day{milestones.streak === 1 ? '' : 's'}</span>
-            </div>
-            <div className="tile-hint">{fmtDuration(DAILY_GOAL_SECONDS)}+ per day</div>
-          </div>
-          <div className="tile">
-            <div className="tile-label">Sessions (60d)</div>
-            <div className="tile-value">{sessions.length}</div>
-          </div>
-          <div className="tile">
-            <div className="tile-label">Idle threshold</div>
-            <div className="tile-value">
-              {favoriteThreshold !== null
-                ? fmtThresholdMinutes(favoriteThreshold)
-                : '—'}
-            </div>
-            <div className="tile-hint">most used · last 3 worked days</div>
-          </div>
-        </div>
-
-        <div className="fs-badges">
-          {BADGES.map((badge) => {
-            const tier = badgeTiers[badge.kind]
-            return (
-              <div key={badge.kind} className={`fs-badge tier-c${tier}`}>
-                <BadgeMedal kind={badge.kind} tier={tier} small />
-                <div className="fsb-text">
-                  <span className="fsb-name">{badge.name}</span>
-                  <span className="fsb-nick">{badge.nicknames[tier]}</span>
-                  <span className="fsb-material">{tierMaterial(tier)}</span>
-                </div>
-              </div>
-            )
-          })}
-        </div>
-
-        <div className="fs-chart">
-          <h3 className="card-title" style={{ marginBottom: '0.6rem' }}>
-            Their last 7 days
-          </h3>
-          <FocusPauseChart buckets={weekBuckets} />
-        </div>
+      <dl className="chiffres">{chiffres.map(([t, v, d]) => <div key={t}><dt>{t}</dt><dd>{v}</dd><small>{d}</small></div>)}</dl>
+      <h3>Last 7 days</h3>
+      <FocusPauseChart buckets={weekBuckets} />
+      <h3>Badges</h3>
+      <div className="medailles">
+        {BADGES.map((badge) => { const tier = badgeTiers[badge.kind]; return <div key={badge.kind} className={`tier-c${tier}`}><BadgeMedal kind={badge.kind} tier={tier} small /><b>{badge.name}</b><small>{tierMaterial(tier)}</small></div> })}
       </div>
-    </div>
+      <div className="retrait">
+        {sur ? <><span>Remove @{user.username}?</span><button type="button" className="btn btn-ghost btn-sm" autoFocus onClick={() => setSur(false)}>Keep</button><button type="button" className="btn btn-danger btn-sm" disabled={removing} onClick={onRemove}>Remove</button></> : <button type="button" className="lien" onClick={() => setSur(true)}>Remove friend</button>}
+      </div>
+    </section>
   )
 }

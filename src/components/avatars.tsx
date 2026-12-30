@@ -14,7 +14,7 @@ import { DEFAULT_AVATAR } from '@/lib/rewards'
 function Glyph({ children }: { children: ReactNode }) {
   return (
     <svg viewBox="0 0 48 48" width="100%" height="100%" aria-hidden="true">
-      {children}
+      <g filter="url(#email)">{children}</g>
     </svg>
   )
 }
@@ -751,7 +751,9 @@ export function Avatar({
       style={{ width: size, height: size }}
       aria-hidden="true"
     >
+      <span className="av-fond" />
       {GLYPHS[known]}
+      <span className="av-dome" />
     </span>
   )
 }

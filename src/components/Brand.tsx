@@ -11,21 +11,8 @@ export function BrandMark({ size = 22 }: { size?: number }) {
       fill="none"
       aria-hidden="true"
     >
-      <circle
-        cx="12"
-        cy="12"
-        r="9"
-        stroke="currentColor"
-        strokeOpacity="0.28"
-        strokeWidth="2.6"
-      />
-      <path
-        d="M12 3 a9 9 0 0 1 8.6 6.3"
-        stroke="#f6ac3d"
-        strokeWidth="2.6"
-        strokeLinecap="round"
-      />
-      <circle cx="12" cy="12" r="3.1" fill="#f6ac3d" />
+      <path d="M19.200 4.900H9.400a3.800 3.800 0 0 0-3.800 3.800v10.800M5.600 12.400h7.600" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="19" cy="12.400" r="2.100" fill="var(--accent)" />
     </svg>
   )
 }

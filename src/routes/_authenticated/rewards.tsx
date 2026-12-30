@@ -74,7 +74,7 @@ function RewardsPage() {
       void queryClient.invalidateQueries({ queryKey: ['profile'] })
     },
     onError: async () => {
-      toast('Could not save the theme — is the latest database migration applied?', 'error')
+      toast('Could not save the theme, is the latest database migration applied?', 'error')
       // Roll the optimistic application back to the server's truth so the
       // visible theme, localStorage and the "Applied" indicator stay
       // consistent (the local cache may be stale, so refetch first).
@@ -89,7 +89,7 @@ function RewardsPage() {
       void queryClient.invalidateQueries({ queryKey: ['profile'] })
     },
     onError: () =>
-      toast('Could not save the avatar — is the latest database migration applied?', 'error'),
+      toast('Could not save the avatar, is the latest database migration applied?', 'error'),
   })
 
   const selectTheme = (id: string) => {
@@ -114,7 +114,7 @@ function RewardsPage() {
     <div>
       <h1 className="page-title">Rewards</h1>
       <p className="page-sub">
-        Focus earns more than stats — unlock themes, avatars and emblems as you
+        Focus earns more than stats, unlock themes, avatars and emblems as you
         climb the grades.
       </p>
 
@@ -123,7 +123,7 @@ function RewardsPage() {
         <div className="showcase-viewer">
           <Emblem3D level={shownGrade} locked={!gradeUnlocked} />
           <span className="drag-hint">
-            <DragIcon /> drag to rotate — flip it over
+            <DragIcon /> drag to rotate, flip it over
           </span>
         </div>
         <div className="showcase-info">
@@ -134,13 +134,13 @@ function RewardsPage() {
           <p className="showcase-status">
             {gradeUnlocked ? (
               shownGrade === milestones.grade ? (
-                <>Your current emblem — earned and on display.</>
+                <>Your current emblem, earned and on display.</>
               ) : (
                 <>Earned on your way up. It still spins for you.</>
               )
             ) : (
               <>
-                Locked — reach <strong>{GRADE_NAMES[shownGrade]}</strong>
+                Locked, reach <strong>{GRADE_NAMES[shownGrade]}</strong>
                 {GRADE_THRESHOLDS[shownGrade] ? (
                   <>
                     {' '}
@@ -163,7 +163,7 @@ function RewardsPage() {
                   i <= milestones.grade ? ' owned' : ''
                 }`}
                 aria-pressed={i === shownGrade}
-                aria-label={`${name} — ${i <= milestones.grade ? 'earned' : 'locked'}`}
+                aria-label={`${name}, ${i <= milestones.grade ? 'earned' : 'locked'}`}
                 onClick={() => setViewedGrade(i)}
               >
                 {i <= milestones.grade ? <CheckIcon /> : <LockIcon />}
@@ -181,7 +181,7 @@ function RewardsPage() {
             Themes
           </h2>
           <span className="gamify-sub">
-            grades and feats unlock new looks — animated worlds included
+            grades and feats unlock new looks, animated worlds included
           </span>
         </div>
         <div className="theme-grid">
@@ -196,26 +196,11 @@ function RewardsPage() {
                 className={`theme-card${unlocked ? '' : ' locked'}${applied ? ' applied' : ''}`}
               >
                 <div
-                  className="theme-preview"
-                  style={{ background: t.preview.bg }}
+                  className={`theme-preview${t.animated ? ' monde' : ''}`}
+                  style={{ '--k': t.preview.accent, '--f': t.preview.bg, backgroundImage: `url(/fg/${t.id}.webp)` } as any}
                   aria-hidden="true"
                 >
-                  <div className="tp-window" style={{ background: t.preview.surface }}>
-                    <span
-                      className="tp-dot"
-                      style={{
-                        background: `linear-gradient(180deg, ${t.preview.accentStrong}, ${t.preview.accent})`,
-                      }}
-                    />
-                    <span className="tp-line long" />
-                    <span className="tp-line" />
-                    <span
-                      className="tp-pill"
-                      style={{
-                        background: `linear-gradient(180deg, ${t.preview.accentStrong}, ${t.preview.accent})`,
-                      }}
-                    />
-                  </div>
+                  <b>42:18</b>
                 </div>
                 <div className="theme-meta">
                   <div className="theme-name">
@@ -228,7 +213,7 @@ function RewardsPage() {
                     {previewing && (
                       <span
                         className="theme-anim-chip preview"
-                        title="Temporary access so you can try the theme — it locks again afterwards"
+                        title="Temporary access so you can try the theme, it locks again afterwards"
                       >
                         Preview until {PREVIEW_DEADLINE_LABEL}
                       </span>

@@ -17,10 +17,12 @@ import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/reac
 import type { Session, User } from '@supabase/supabase-js'
 import { supabase } from '@/integrations/supabase/client'
 import { ToastProvider } from '@/components/Toaster'
+import { Scene } from '@/components/Scene'
 import { ThemeBackdrop } from '@/components/ThemeBackdrop'
 import { DEFAULT_THEME } from '@/lib/rewards'
 import { THEME_BOOT_SCRIPT, applyTheme } from '@/lib/theme'
 import stylesUrl from '@/styles.css?url'
+import glassUrl from '@/verre.css?url'
 
 /* ------------------------------------------------------------------ */
 /* Auth context                                                        */
@@ -107,7 +109,7 @@ function AuthProvider({ children }: { children: ReactNode }) {
 const FAVICON =
   'data:image/svg+xml,' +
   encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#0b0e14"/><circle cx="12" cy="12" r="7" stroke="#3d465c" stroke-width="2.2" fill="none"/><path d="M12 5 a7 7 0 0 1 6.7 4.9" stroke="#f6ac3d" stroke-width="2.2" stroke-linecap="round" fill="none"/><circle cx="12" cy="12" r="2.4" fill="#f6ac3d"/></svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="23" fill="#0b0e14"/><g transform="translate(20.5 20.5) scale(.92)"><path d="M51 13H25a10 10 0 0 0-10 10v29M15 33h20" fill="none" stroke="#f5f7fb" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50.5" cy="33" r="5.5" fill="#f6ac3d"/></g></svg>`,
   )
 
 export const Route = createRootRoute({
@@ -115,7 +117,7 @@ export const Route = createRootRoute({
     meta: [
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      { title: 'FocusGuard — honest focus time' },
+      { title: 'FocusGuard, honest focus time' },
       {
         name: 'description',
         content:
@@ -124,7 +126,9 @@ export const Route = createRootRoute({
       { name: 'theme-color', content: '#0b0e14' },
     ],
     links: [
+      { rel: 'preload', href: '/fonts/hanken-grotesk-latin.woff2', as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' },
       { rel: 'stylesheet', href: stylesUrl },
+      { rel: 'stylesheet', href: glassUrl },
       { rel: 'icon', type: 'image/svg+xml', href: FAVICON },
     ],
   }),
@@ -167,6 +171,7 @@ function RootComponent() {
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
           <ToastProvider>
+            <Scene />
             <ThemeBackdrop />
             <Outlet />
           </ToastProvider>

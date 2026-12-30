@@ -90,6 +90,7 @@ export function IdleModal() {
       <div
         ref={dialogRef}
         className="modal"
+        data-verre="70"
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="idle-modal-title"
@@ -99,7 +100,7 @@ export function IdleModal() {
           {inGrace
             ? 'Inactivity detected. Tap before the ring empties to keep your session going.'
             : manualPause
-              ? 'Session paused. Take your time — the focus timer is frozen until you resume.'
+              ? 'Session paused. Take your time, the focus timer is frozen until you resume.'
               : `More than ${formatThresholdMinutes(thresholdSeconds)} of inactivity detected. Confirm to resume the focus timer.`}
         </p>
 
@@ -130,7 +131,7 @@ export function IdleModal() {
               </div>
             </div>
             <p className="modal-hint">
-              Closes on its own after {fmtDuration(MAX_PAUSE_SECONDS)} of pause —{' '}
+              Closes on its own after {fmtDuration(MAX_PAUSE_SECONDS)} of pause, {' '}
               {fmtDuration(
                 Math.max(0, MAX_PAUSE_SECONDS - currentPauseSeconds),
               )}{' '}

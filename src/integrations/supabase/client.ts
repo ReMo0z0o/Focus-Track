@@ -36,7 +36,7 @@ if (
   typeof window !== 'undefined'
 ) {
   console.warn(
-    '[FocusGuard] Missing VITE_SUPABASE_URL / VITE_SUPABASE_PUBLISHABLE_KEY — auth and data calls will fail. Copy .env.example to .env and fill it in.',
+    '[FocusGuard] Missing VITE_SUPABASE_URL / VITE_SUPABASE_PUBLISHABLE_KEY, auth and data calls will fail. Copy .env.example to .env and fill it in.',
   )
 }
 

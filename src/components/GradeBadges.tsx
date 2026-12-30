@@ -137,7 +137,7 @@ export function GradeBadges({
           badge={ATTENTION_BADGE}
           statLine={
             <>
-              <CountUpValue value={worked3.concentration} /> pts — avg
+              <CountUpValue value={worked3.concentration} /> pts, avg
               uninterrupted run vs the 2h target
             </>
           }
@@ -149,7 +149,7 @@ export function GradeBadges({
           nextHint={
             CONCENTRATION_BADGE_THRESHOLDS[concLevel + 1] !== undefined
               ? `${TIER_NAMES[concLevel + 1]} at ${CONCENTRATION_BADGE_THRESHOLDS[concLevel + 1]}+ pts`
-              : 'Top tier — laser focus.'
+              : 'Top tier, laser focus.'
           }
         />
         <MedalCard
@@ -160,7 +160,7 @@ export function GradeBadges({
           statLine={
             worked3.focus > 0 ? (
               <>
-                {fmtPercent(worked3.ratio)} pause per focus — lower is better
+                {fmtPercent(worked3.ratio)} pause per focus, lower is better
               </>
             ) : (
               <>Log some focus time to earn this badge</>
@@ -171,7 +171,7 @@ export function GradeBadges({
             worked3.focus > 0 && RATIO_BADGE_THRESHOLDS[ratioLevel + 1] !== undefined
               ? `${TIER_NAMES[ratioLevel + 1]} below ${fmtPercent(RATIO_BADGE_THRESHOLDS[ratioLevel + 1]!)}`
               : worked3.focus > 0
-                ? 'Top tier — barely a pause.'
+                ? 'Top tier, barely a pause.'
                 : `Reach ${fmtDuration(DAILY_GOAL_SECONDS)} of focus to get rated`
           }
         />
@@ -194,7 +194,7 @@ export function GradeBadges({
           nextHint={
             WEEK_HOURS_BADGE_THRESHOLDS[weekLevel + 1] !== undefined
               ? `${TIER_NAMES[weekLevel + 1]} at ${WEEK_HOURS_BADGE_THRESHOLDS[weekLevel + 1]}h+ this week`
-              : 'Top tier — a monumental week.'
+              : 'Top tier, a monumental week.'
           }
         />
       </div>
@@ -298,7 +298,7 @@ function GradeCard({ grade, qualified }: { grade: number; qualified: number }) {
             {fmtDuration(DAILY_GOAL_SECONDS)}+ of focus
           </>
         ) : (
-          <>Top grade — keep the light on.</>
+          <>Top grade, keep the light on.</>
         )}
       </div>
 
@@ -320,8 +320,8 @@ function TierTrack({ level }: { level: number }) {
           className={`tier-node${i <= level ? ' done' : ''}${i === level ? ' current' : ''}`}
           title={
             i === 0
-              ? `${name} — starting grade`
-              : `${name} — ${GRADE_THRESHOLDS[i]}+ focused days`
+              ? `${name}, starting grade`
+              : `${name}, ${GRADE_THRESHOLDS[i]}+ focused days`
           }
         >
           <span className="dot" />
@@ -365,7 +365,7 @@ function StreakCard({
           <div
             key={d.key}
             className={`week-dot${d.hit ? ' hit' : ''}${d.isToday ? ' today' : ''}`}
-            title={`${d.key}${d.hit ? ' — goal reached' : ''}`}
+            title={`${d.key}${d.hit ? ', goal reached' : ''}`}
           >
             <span className="wd-fill">{d.hit ? '✓' : ''}</span>
             <span className="wd-letter">{d.letter}</span>

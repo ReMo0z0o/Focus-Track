@@ -108,7 +108,7 @@ export function useIdleDetector({
       const result = await window.IdleDetector.requestPermission()
       const granted = result === 'granted'
       setPermissionGranted(granted)
-      if (!granted) setError('Idle detection permission denied — using in-page fallback.')
+      if (!granted) setError('Idle detection permission denied, using in-page fallback.')
       return granted
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Idle detection permission request failed.')

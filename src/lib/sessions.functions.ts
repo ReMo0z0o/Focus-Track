@@ -143,7 +143,7 @@ export const deleteSession = createServerFn({ method: 'POST' })
     if (!row) return { success: true } // already gone — nothing to do
     if (!canDeleteSession(row, new Date())) {
       throw new Error(
-        'That session is older than 24 hours — the history is locked now.',
+        'That session is older than 24 hours, the history is locked now.',
       )
     }
 
@@ -306,7 +306,7 @@ export const updateProfile = createServerFn({ method: 'POST' })
       .maybeSingle()
     if (error) {
       if (/duplicate key|profiles_username_key/i.test(error.message)) {
-        throw new Error('That username is already taken — try another one.')
+        throw new Error('That username is already taken, try another one.')
       }
       throw new Error(error.message)
     }
@@ -316,7 +316,7 @@ export const updateProfile = createServerFn({ method: 'POST' })
         .insert({ id: context.user.id, ...data })
       if (insertError) {
         if (/duplicate key|profiles_username_key/i.test(insertError.message)) {
-          throw new Error('That username is already taken — try another one.')
+          throw new Error('That username is already taken, try another one.')
         }
         throw new Error(insertError.message)
       }

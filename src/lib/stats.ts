@@ -280,7 +280,7 @@ export const GRADE_NAMES = [
 
 /** The medal material, shown under each badge disc. */
 export const TIER_NAMES = [
-  '—',
+  'n/a',
   'Bronze',
   'Silver',
   'Gold',
@@ -290,7 +290,7 @@ export const TIER_NAMES = [
 
 /** Medal material for a tier — an unearned badge says so in words. */
 export function tierMaterial(tier: number): string {
-  return tier <= 0 ? 'Unranked' : (TIER_NAMES[tier] ?? '—')
+  return tier <= 0 ? 'Unranked' : (TIER_NAMES[tier] ?? 'n/a')
 }
 
 /** Badge display names — used by the stats cards and friend panels alike. */

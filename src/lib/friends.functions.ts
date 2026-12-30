@@ -143,7 +143,7 @@ export const sendFriendRequest = createServerFn({ method: 'POST' })
     if (findError) throw new Error(findError.message)
     if (!target) throw new Error(`No user named "${data.username}" was found.`)
     if (target.id === context.user.id) {
-      throw new Error('That would be you — focus buddies must be other people.')
+      throw new Error('That would be you, focus buddies must be other people.')
     }
 
     const existing = await fetchMyFriendships(context)
@@ -168,7 +168,7 @@ export const sendFriendRequest = createServerFn({ method: 'POST' })
         .maybeSingle()
       if (error) throw new Error(error.message)
       if (!updated) {
-        throw new Error('That request just changed — refresh and try again.')
+        throw new Error('That request just changed, refresh and try again.')
       }
       return { status: 'accepted' as const, username: target.username }
     }
@@ -181,7 +181,7 @@ export const sendFriendRequest = createServerFn({ method: 'POST' })
       // A near-simultaneous reverse request lost the unique-index race.
       if (/duplicate key|friendships_pair_key/i.test(error.message)) {
         throw new Error(
-          `You and ${target.username} just crossed requests — refresh to sort it out.`,
+          `You and ${target.username} just crossed requests, refresh to sort it out.`,
         )
       }
       throw new Error(error.message)

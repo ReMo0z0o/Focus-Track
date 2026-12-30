@@ -33,7 +33,7 @@ export const GRACE_SECONDS = 15
  */
 export const SLEEP_GAP_MS = 90_000
 
-const BASE_TITLE = 'FocusGuard — honest focus time'
+const BASE_TITLE = 'FocusGuard, honest focus time'
 
 /** localStorage crash-recovery snapshot of the running session. */
 const PERSIST_KEY = 'focusguard.active-session.v1'
@@ -276,7 +276,7 @@ export function SessionEngineProvider({ children }: { children: ReactNode }) {
         ) {
           try {
             const n = new Notification('Still there?', {
-              body: 'FocusGuard noticed you went quiet — your session will pause soon.',
+              body: 'FocusGuard noticed you went quiet, your session will pause soon.',
               tag: 'focusguard-idle',
             })
             n.onclick = () => {
@@ -422,7 +422,7 @@ export function SessionEngineProvider({ children }: { children: ReactNode }) {
       setNowTs(now)
       if (pauseConfirmedValue !== null) setShowIdleModal(true)
       if (gap > 10_000) {
-        toast('Recovered your running session — time away counts as pause.')
+        toast('Recovered your running session, time away counts as pause.')
       }
     }
 
@@ -497,7 +497,7 @@ export function SessionEngineProvider({ children }: { children: ReactNode }) {
     } catch (err) {
       toast(
         err instanceof Error && /unauthorized/i.test(err.message)
-          ? 'Your session expired — please sign in again.'
+          ? 'Your session expired, please sign in again.'
           : 'Could not start the session. Check your connection and retry.',
         'error',
       )
@@ -522,7 +522,7 @@ export function SessionEngineProvider({ children }: { children: ReactNode }) {
     try {
       await endSessionFn({ data: payload })
       toast(
-        `Session saved — ${fmtDuration(payload.focus_seconds)} of focus`,
+        `Session saved, ${fmtDuration(payload.focus_seconds)} of focus`,
         'success',
       )
       try {
@@ -535,7 +535,7 @@ export function SessionEngineProvider({ children }: { children: ReactNode }) {
       resetSessionState()
       void queryClient.invalidateQueries({ queryKey: ['sessions'] })
     } catch {
-      toast('Could not save the session — it is still running. Try again.', 'error')
+      toast('Could not save the session, it is still running. Try again.', 'error')
     } finally {
       endingRef.current = false
       setEnding(false)
@@ -599,7 +599,7 @@ export function SessionEngineProvider({ children }: { children: ReactNode }) {
     lastTickRef.current = Date.now()
 
     toast(
-      `Paused for ${fmtDuration(MAX_PAUSE_SECONDS)} — session closed automatically.`,
+      `Paused for ${fmtDuration(MAX_PAUSE_SECONDS)}, session closed automatically.`,
     )
     void handleStop()
   }, [active, pauseConfirmedAt, nowTs, handleStop, toast])

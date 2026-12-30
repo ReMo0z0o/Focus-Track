@@ -81,7 +81,7 @@ export interface ReminderSoundDef {
 export const DEFAULT_REMINDER_SOUND = 'chime'
 
 export const REMINDER_SOUNDS: ReminderSoundDef[] = [
-  { id: 'chime', name: 'Chime', description: 'Two soft notes — the original.' },
+  { id: 'chime', name: 'Chime', description: 'Two soft notes, the original.' },
   { id: 'bell', name: 'Bell', description: 'A single strike, ringing out.' },
   { id: 'marimba', name: 'Marimba', description: 'Three quick wooden notes.' },
   { id: 'birds', name: 'Birdsong', description: 'A couple of light chirps.' },

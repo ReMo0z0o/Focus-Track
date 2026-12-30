@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, Navigate, Outlet, createFileRoute } from '@tanstack/react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useServerFn } from '@tanstack/react-start'
@@ -106,7 +106,7 @@ function useRewardsSync() {
     updateProfileFn({ data: { theme: DEFAULT_THEME } })
       .then(() => queryClient.invalidateQueries({ queryKey: ['profile'] }))
       .catch(() => {})
-    toast(`The ${previewTheme.name} preview has ended — back to the default theme.`)
+    toast(`The ${previewTheme.name} preview has ended, back to the default theme.`)
   }, [
     theme,
     profileQuery.data,
@@ -141,7 +141,7 @@ function useRewardsSync() {
         lastSyncedRef.current = merged
         void queryClient.invalidateQueries({ queryKey: ['profile'] })
         if (newlyUnlocked.length > 2) {
-          toast(`${newlyUnlocked.length} rewards unlocked — see the Rewards page 🎉`, 'success')
+          toast(`${newlyUnlocked.length} rewards unlocked, see the Rewards page 🎉`, 'success')
         } else {
           for (const reward of newlyUnlocked) {
             toast(`Reward unlocked: ${reward.name} 🎉`, 'success')
@@ -178,21 +178,23 @@ function AppShell() {
 
   return (
     <>
+      <SessionLight />
       <header className="site-header">
         <div className="container">
           <Brand to="/app" />
-          <nav className="main-nav" aria-label="Main">
+          <nav className="main-nav verre" data-verre="38" aria-label="Main">
+            <Pouce />
             <Link to="/app" activeProps={{ className: 'active' }}>
-              Session
+              <Ic n="Session" />Session
             </Link>
             <Link to="/stats" activeProps={{ className: 'active' }}>
-              Stats
+              <Ic n="Stats" />Stats
             </Link>
             <Link to="/rewards" activeProps={{ className: 'active' }}>
-              Rewards
+              <Ic n="Rewards" />Rewards
             </Link>
             <Link to="/friends" activeProps={{ className: 'active' }}>
-              Friends
+              <Ic n="Friends" />Friends
               {pendingCount > 0 && (
                 <span
                   className="nav-badge"
@@ -203,26 +205,28 @@ function AppShell() {
               )}
             </Link>
             <Link to="/settings" activeProps={{ className: 'active' }}>
-              Settings
+              <Ic n="Settings" />Settings
             </Link>
           </nav>
           <MiniTimer />
           <span className="header-spacer" />
           <Link
             to="/rewards"
-            className="header-id"
+            className="header-id verre"
             title="Your rewards"
-            aria-label="Your avatar — open rewards"
+            aria-label="Your avatar, open rewards"
           >
             <Avatar id={profileQuery.data?.avatar ?? 'spark'} size={30} />
             <span className="header-user">@{username}</span>
           </Link>
           <button
             type="button"
-            className="btn btn-ghost btn-sm"
+            className="btn btn-ghost btn-sm sortie verre"
+            aria-label="Sign out"
+            title="Sign out"
             onClick={() => void signOut()}
           >
-            Sign out
+            <Ic n="Out" />
           </button>
         </div>
       </header>
@@ -241,11 +245,65 @@ function MiniTimer() {
   return (
     <Link
       to="/app"
-      className={`mini-timer${isIdle ? ' paused' : ''}`}
-      aria-label={isIdle ? 'Session paused — open session page' : 'Session running — open session page'}
+      className={`mini-timer verre${isIdle ? ' paused' : ''}`}
+      aria-label={isIdle ? 'Session paused, open session page' : 'Session running, open session page'}
     >
       <span className="status-dot" aria-hidden="true" />
       {fmtClock(focusSeconds)}
     </Link>
+  )
+}
+
+/** Tells the backdrop what the session is doing: the light follows the work. */
+function SessionLight() {
+  const { active, isIdle } = useSessionEngine()
+  useEffect(() => {
+    document.documentElement.dataset.etat = !active ? 'arret' : isIdle ? 'pause' : 'marche'
+  }, [active, isIdle])
+  // Quiet mode: after 8 s without a move, only the clock stays.
+  useEffect(() => {
+    const d = document.documentElement
+    let t = 0
+    const reveil = () => {
+      delete d.dataset.calme
+      clearTimeout(t)
+      t = window.setTimeout(() => {
+        if (d.dataset.etat === 'marche' && location.pathname === '/app' && !document.querySelector('main :focus-visible, header :focus-visible') && scrollY < 40) d.dataset.calme = ''
+      }, 8000)
+    }
+    reveil()
+    const E = ['pointermove', 'pointerdown', 'keydown', 'scroll', 'focusin'] as const
+    E.forEach((e) => addEventListener(e, reveil, { passive: true }))
+    return () => { clearTimeout(t); delete d.dataset.calme; E.forEach((e) => removeEventListener(e, reveil)) }
+  }, [])
+  return null
+}
+
+/** The lit capsule that slides under the current tab. */
+function Pouce() {
+  const ref = useRef<HTMLSpanElement>(null)
+  const [p, setP] = useState<{ x: number; w: number } | null>(null)
+  useLayoutEffect(() => {
+    const nav = ref.current!.parentElement!
+    const lire = () => { const a = nav.querySelector<HTMLElement>('a.active'); if (a) setP((o) => (o && o.x === a.offsetLeft && o.w === a.offsetWidth ? o : { x: a.offsetLeft, w: a.offsetWidth })) }
+    lire()
+    const m = new MutationObserver(lire), r = new ResizeObserver(lire)
+    m.observe(nav, { attributes: true, subtree: true, attributeFilter: ['class'] }); r.observe(nav)
+    return () => { m.disconnect(); r.disconnect() }
+  }, [])
+  return <span ref={ref} className="pouce" aria-hidden="true" style={p ? { width: p.w, transform: `translateX(${p.x}px)` } : { opacity: 0 }} />
+}
+
+const TRAITS: Record<string, string> = {
+  Session: 'M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18',
+  Stats: 'M5 20v-7M12 20V5M19 20v-10',
+  Rewards: 'M12 3l7.800 4.500v9L12 21l-7.800-4.500v-9zM12 9v6',
+  Friends: 'M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7M2.500 20c.5-4 3-6 6.500-6s6 2 6.500 6M16 4.500a3.500 3.500 0 0 1 0 6.200M18.500 14.500c1.800.9 2.700 2.700 3 5.500',
+  Settings: 'M4 7h9M19 7h1M16 4.500v5M4 17h1M11 17h9M8 14.500v5',
+  Out: 'M14 4H6v16h8M10 12h11M17.500 8.500 21 12l-3.500 3.500',
+}
+function Ic({ n }: { n: string }) {
+  return (
+    <svg className="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.900" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={TRAITS[n]} /></svg>
   )
 }

@@ -7,8 +7,8 @@ import { APP_LOCALE, fmtDuration } from '@/lib/stats'
  * (#141926): focus #c98500, pause #5f8ee0 — see docs/design notes.
  * Marks carry color; all text uses text tokens.
  */
-export const CHART_FOCUS = '#c98500'
-export const CHART_PAUSE = '#5f8ee0'
+export const CHART_FOCUS = 'var(--accent)'
+export const CHART_PAUSE = '#8fa8ea'
 
 const W = 520
 const H = 200
@@ -126,7 +126,7 @@ export function ConcentrationChart({
   }, [path, n])
 
   if (n === 0 || points.every((p) => p.value === 0)) {
-    return <div className="chart-empty">No concentration data yet — finish a session to see it here.</div>
+    return <div className="chart-empty">No concentration data yet, finish a session to see it here.</div>
   }
 
   const hovered = hover !== null ? points[hover] : undefined

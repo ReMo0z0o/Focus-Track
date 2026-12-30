@@ -1285,7 +1285,7 @@ const PIECES: PieceDef[] = [
   },
   {
     /* A throw-up: fat interlocking bubble forms, cast shadow, inner
-       shadow, highlight and an outline — the shapes writers actually
+       shadow, highlight and an outline, the shapes writers actually
        put up fast, not lettering. */
     id: 'throwup',
     w: 330,
@@ -3234,7 +3234,7 @@ type DragonMode = 'roam' | 'approach' | 'sleep' | 'depart'
 /* Fire breath. While breathing, CSS holds the flap on the open-jaw frame
    and a zero-size marker (.tb-dragon-mouth) sits on the lips of that frame.
    The jet is emitted from the marker's measured box, so it follows the
-   mirror flip, the idle bob and the recoil — the coordinates live in the
+   mirror flip, the idle bob and the recoil, the coordinates live in the
    CSS, next to the frame they were measured on. */
 const BREATH_WINDUP_MS = 420
 const BREATH_JET_MS = 1600
