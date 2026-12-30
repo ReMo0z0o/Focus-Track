@@ -37,8 +37,8 @@ export function Emblem3D({
   })
 
   const height = width
-  const vue = useRef({ level, locked })
-  vue.current = { level, locked }
+  const vue = useRef(level)
+  vue.current = level
 
   useEffect(() => {
     let stop: (() => void) | undefined
@@ -47,7 +47,7 @@ export function Emblem3D({
       if (gone || !stageRef.current) return
       stop = window.embleme(
         stageRef.current,
-        () => ({ niveau: vue.current.level, verrou: vue.current.locked, rx: state.current.rx, ry: state.current.ry, anim: 1, recul: 1.4 }),
+        () => ({ niveau: vue.current, rx: state.current.rx, ry: state.current.ry, anim: 1, recul: 1.4 }),
         { aa: 1, serie: 1 },
       )?.stop
     })
@@ -142,7 +142,7 @@ export function Emblem3D({
       onPointerLeave={endDrag}
       onKeyDown={onKeyDown}
     >
-      <canvas ref={stageRef} style={{ width: width * 1.4, height: height * 1.4, display: 'block', margin: -width * 0.2 }} />
+      <canvas ref={stageRef} style={{ width: width * 1.4, height: height * 1.4, display: 'block', margin: -width * 0.2, background: `url(/fg/grade-${level}.webp) center / 71.4% no-repeat` }} />
     </div>
   )
 }

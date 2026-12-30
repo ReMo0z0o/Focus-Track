@@ -172,3 +172,6 @@ body:has(.bilan) .toast-stack{display:none}
 
 .embleme{position:relative;display:inline-block;flex:none}.embleme canvas{position:absolute;left:-31%;top:-31%;width:162%;height:162%;max-width:none;pointer-events:none;background:center/61.7% no-repeat}.grade-badge,.qui small,.carte-ami{overflow:visible}.bilan .embleme{display:block;filter:none}.carte-ami .embleme{filter:none}
 .emblem-zone{perspective:none}.emblem-zone>*:not(.ember){animation:none!important;transform:none!important}.emblem-zone .embleme{margin:8px auto}
+/* grades : l'image fixe reste tant que l'emblème animé n'a pas été vu à l'écran. Un grade à gagner se montre en entier. */
+canvas[data-vivant]{background-image:none!important}
+.emblem3d.locked{filter:drop-shadow(0 24px 44px rgb(0 0 0/.55));opacity:1}

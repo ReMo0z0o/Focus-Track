@@ -6,7 +6,7 @@ import { loadFg } from '@/fg'
 const SUN = ['amber', 'ember', 'forest', 'ocean', 'violet', 'aurora']
 
 /**
- * The full-page backdrop. The light stands for today's focus time
+ * The full-page backdrop. The light rises with the running session
  * (`--niveau`, set by the session page) and goes cold while paused
  * (`data-etat`, set by the app shell).
  */

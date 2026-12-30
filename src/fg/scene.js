@@ -1,6 +1,6 @@
 // @ts-nocheck
 // Les scènes. Chaque décor est une fonction monde(p, a) : p.x centré, p.y de 0 (bas) à 1 (haut), a = largeur / hauteur.
-// N : avancée vers l'objectif du jour. E : 1 en séance, 0 en pause. A, B, P : couleurs du thème. M : pointeur.
+// N : temps de focus de la séance, 1 au bout de deux heures. E : 1 en séance, 0 en pause. A, B, P : couleurs du thème. M : pointeur.
 {
 const TETE = `precision highp float;uniform vec2 R,M;uniform float T,N,E,H,X,F,O;uniform vec3 A,B,P;uniform sampler2D I;
 float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
@@ -15,25 +15,31 @@ void main(){vec2 u=gl_FragCoord.xy/R.y;float a=R.x/R.y;vec3 c=monde(vec2(u.x-a*X
  if(TEINTE)c=mix(dot(c,vec3(.3,.5,.2))*vec3(.42,.55,.86),c,.12+.88*E);
  c=mix(B,c,F);vec2 w=gl_FragCoord.xy/R-.5;c*=1.-.55*dot(w,w);c=max(c,0.)*O+B*(1.-O);c+=(h(gl_FragCoord.xy+fract(T))-.5)/140.;gl_FragColor=vec4(c,1.);}`;
 const S = {
-soleil: `vec3 ciel(vec2 p,float r,float sy,vec3 L){float d=length(p-vec2(0.,sy));vec2 g=p*vec2(.62,1.25);float lum=.35+.65*N;
- vec3 c=B*(1.05+.5*exp(-max(p.y,0.)*3.));
- c+=L*lum*(.40*exp(-length(g)*4.2)+.16*exp(-length(g)*1.7));
- c+=L*.34*exp(-max(d-r,0.)*13.);
- float b=n(vec2(p.x*2.2+T*.012,p.y*26.))*.6+n(vec2(p.x*5.-T*.018,p.y*60.))*.4;
- float disque=smoothstep(r+.0016,r-.0016,d);float v=clamp((p.y-(sy-r))/(2.*r),0.,1.);
- vec3 s=mix(L*1.08+.05,L*vec3(.86,.68,.52),v);s*=1.-.42*smoothstep(.55,.72,b)*smoothstep(.75,.1,v);
- c=mix(c,s,disque);
- c+=L*.10*lum*smoothstep(.5,.8,b)*exp(-p.y*9.)*exp(-abs(p.x)*1.4)*(1.-disque);
- return c;}
-vec3 monde(vec2 z0,float a){vec2 p=vec2(z0.x,z0.y-H);float r=min(.135,a*.21);
- vec3 L=mix(P*.75,A,E);float sy=mix(-r*.78,r*1.12,N);vec3 c;
- if(p.y>0.){c=ciel(p,r,sy,L);vec2 q=floor(gl_FragCoord.xy/2.),k=q;float e=h(k);if(e>.9991){float t=.5+.5*sin(T*(.5+e*1.3)+e*900.);c+=vec3(.8,.85,1.)*(.25+.5*h(k+7.))*t*smoothstep(.05,.5,p.y)*smoothstep(r,r*2.6,length(p-vec2(0.,sy)));}}
- else{float z=-p.y,k=1./(z+.018);float o=n(vec2(p.x*k*.9+T*.05,k*3.2-T*.55))*.6+n(vec2(p.x*k*2.3-T*.08,k*7.-T*.9))*.4;
-  vec2 m=vec2(p.x+(o-.5)*.10*(z*3.+.25),z*(1.15+.7*(o-.5)));c=ciel(m,r,sy,L)*(.62-.9*z);
-  float larg=.05+z*.55;float tq=p.x/larg;float tr=exp(-tq*tq);c+=L*(.25+.75*N)*tr*smoothstep(.50,.86,o)*.62*exp(-z*3.);
-  c+=L*.06*smoothstep(.72,.95,o)*exp(-abs(p.x)*1.2);}
- c+=L*.30*(.3+.7*N)*exp(-abs(p.y)*300.)*exp(-abs(p.x)*2.6);
- return c;}`,
+soleil: `vec3 ecran(vec3 c,vec3 g){return c+g*(1.-clamp(c,0.,1.));}
+vec3 chaud(vec3 L,float k){return L*mix(vec3(1.),L/max(max(L.r,L.g),L.b),k);}
+vec3 ciel(vec2 p,float r,float sy,vec3 L,float flou){vec2 q=p-vec2(0.,sy);float d=length(q),y=max(p.y,0.);
+ vec3 D=chaud(L,.75),c=B*(1.12-.35*smoothstep(0.,.8,y));float jour=.36+.64*N;
+ c=ecran(c,D*jour*(.42*exp(-length(p*vec2(.62,2.3))*3.4)+.17*exp(-length(p*vec2(.42,1.05))*1.9)));
+ float dehors=max(d-r,0.);c=ecran(c,D*(.30+.14*N)*exp(-dehors*8.5)+chaud(L,.3)*(.16+.26*N)*exp(-dehors*34.));
+ float v=clamp(q.y/(2.*r)+.5,0.,1.),bord=sqrt(max(1.-d*d/(r*r),0.));
+ vec3 s=mix(chaud(L,1.)*.94,L*1.05+.03,smoothstep(.02,.92,v));s*=mix(.90,1.,smoothstep(0.,.5,bord));s=mix(s,vec3(1.,.97,.88),.20*bord*smoothstep(.35,1.,v));
+ c=mix(c,s,smoothstep(r+flou,r-flou,d));
+ float nu=n(vec2(p.x*1.5+T*.010,p.y*15.+2.))*.62+n(vec2(p.x*3.7-T*.014,p.y*37.))*.38;
+ float dans=smoothstep(r+flou,r-flou,d),voile=smoothstep(.52,.84,nu)*smoothstep(0.,.03,p.y)*exp(-y*7.5);
+ return mix(c,mix(B*1.4+D*.30*jour,D*.66,dans*.7),voile*(.26+.26*dans));}
+float vague(vec2 g,float fy){return (n(g)-.5)*smoothstep(.60,.16,fy);}
+vec3 monde(vec2 z0,float a){vec2 p=vec2(z0.x,z0.y-H);float r=min(.135,a*.21),px=1./R.y;
+ vec3 L=mix(P*.75,A,E),D=chaud(L,.75);float sy=mix(-r*1.0,r*1.18,N);vec3 c;
+ if(p.y>0.){c=ciel(p,r,sy,L,1.1*px);c+=etoiles(p+vec2(2.),44.)*(1.-.45*N)*smoothstep(.06,.42,p.y)*smoothstep(r*1.2,r*3.6,length(p-vec2(0.,sy)));}
+ else{float z=-p.y,k=1./(z+.030),fy=k*k*px,o1=vague(vec2(p.x*k*.42+T*.05,k*3.1-T*.30),fy*3.1),o2=vague(vec2(p.x*k*.95-T*.07,k*7.3-T*.52),fy*7.3),o3=vague(vec2(p.x*k*2.1+T*.11,k*15.7-T*.80),fy*15.7);
+  float o=o1*.8+o2*.7+o3*.55,pr=clamp(z/H,0.,1.);
+  vec2 m=vec2(p.x+o*(.012+.16*z),z*(1.06+.60*o));
+  c=ciel(m,r,sy,L,.003+.06*z)*mix(vec3(.80),D*.26+.06,pow(pr,.55));
+  float larg=.034+z*(.30+.22*N),x=p.x/larg,sente=exp(-x*x),plat=smoothstep(.10,.60,fy*5.);
+  float eclat=smoothstep(.10,.40,o1*.55+o2*.85+o3*.85);
+  c=ecran(c,mix(D,L,.6)*(.20+.80*N)*sente*(eclat*(1.05-.35*plat)+.16*plat+.05)*exp(-z*2.3));
+  c=ecran(c,D*.10*(.4+.6*N)*smoothstep(.12,.42,o)*exp(-abs(p.x)*1.5)*(1.-.5*pr));}
+ return ecran(c,mix(D,L,.7)*(.18+.34*N)*exp(-abs(p.y)*190.)*exp(-abs(p.x)*2.2));}`,
 
 // Nuit polaire : rideaux d'aurore, montagnes enneigées, lac
 polar: `float crete(float x,float g,float s){return fc(vec2(x*s+g,g))*.62+n(vec2(x*s*7.,g))*.05;}
@@ -172,24 +178,30 @@ const hex = s => { s = String(s).trim(); if (s[0] === '#') { const v = parseInt(
 window.horizon = (cv, lire) => {
   let gl = null; try { gl = cv.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power', preserveDrawingBuffer: false }) } catch { }
   if (!gl || window.SANS_WEBGL) { let v; const f = () => { const t = lire().theme || 'amber'; if (t !== v) { v = t; cv.style.background = `#0b0e14 url(/fg/${t}.webp) center/cover` } }; f(); const id = setInterval(f, 400); return { stop() { clearInterval(id) } } } // sans WebGL : la même scène, en image fixe
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  const tampon = () => { gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); }; tampon();
+  let perdu = false; cv.addEventListener('webglcontextlost', e => { e.preventDefault(); perdu = true }); cv.addEventListener('webglcontextrestored', () => { for (const k in PR) delete PR[k]; tampon(); cv.width = cv.height = 0; perdu = false });
   const PR = {}, sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o)); return o };
   const programme = nom => { if (PR[nom]) return PR[nom]; const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}')); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, TETE + S[nom] + FIN.replace('TEINTE', nom === 'soleil' ? 'false' : 'true'))); gl.bindAttribLocation(p, 0, 'p'); gl.linkProgram(p); const o = { p, U: Object.fromEntries('R M T N E H X F O A B P I'.split(' ').map(k => [k, gl.getUniformLocation(p, k)])) };
     if (TEX[nom]) { o.t = gl.createTexture(); const poser = im => { gl.bindTexture(gl.TEXTURE_2D, o.t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v) }; if (typeof TEX[nom] === 'string') { const vide = document.createElement('canvas'); vide.width = vide.height = 1; poser(vide); const im = new Image; im.onload = () => poser(im); im.src = TEX[nom] } else poser(TEX[nom]()) }
     return PR[nom] = o };
-  const calme = matchMedia('(prefers-reduced-motion:reduce)'); let c = null, id, der = 0, vu = true, nom = null, O = 0, mx = 0, my = 0, lent = 0, ech = 1;
+  const calme = matchMedia('(prefers-reduced-motion:reduce)'); let c = null, id, der = 0, vu = true, nom = null, O = 0, mx = 0, my = 0;
+  // Si l'appareil peine, on dessine d'abord moins souvent, puis un peu moins fin, sans descendre sous un pixel d'écran. Dès que ça va mieux, on remonte.
+  // Les premières secondes ne comptent pas : la page se charge, tout est lent.
+  const NIVEAUX = [[33, 1], [42, 1], [50, .85], [66, .75], [66, .65]]; let cran = 0, pas = 33, ech = 1, repere = 0, images = 0, retards = 0, essais = 0;
+  const regler = n => { cran = Math.max(0, Math.min(NIVEAUX.length - 1, n)); [pas, ech] = NIVEAUX[cran] };
+  const rythme = (t, ecart) => { if (!repere) { repere = t + 4000; images = retards = 0; return } if (t < repere || ecart > 400) return; images++; if (ecart > pas * 1.75) retards++;
+    if (images * pas < 5000) return; const part = retards / images; if (part > .5 && cran < NIVEAUX.length - 1) { regler(cran + 1); repere = t + 1500 } else if (part < .06 && cran > 0 && essais < 4) { essais++; regler(cran - 1); repere = t + 1500 } images = retards = 0 };
   const io = new IntersectionObserver(e => vu = e[0].isIntersecting); io.observe(cv); const bouge = e => { mx = e.clientX / innerWidth * 2 - 1; my = 1 - e.clientY / innerHeight * 2 }; addEventListener('pointermove', bouge, { passive: true });
   const image = t => {
-    id = requestAnimationFrame(image); if (t - der < 30 || !vu || document.hidden || cv.hidden) return; const ecart = t - der, dt = Math.min(.1, ecart / 1000); der = t;
-    // si l'appareil peine, on baisse la définition du décor, jamais celle de l'interface
-    if (ecart < 400) { lent = lent * .95 + (ecart > 58 ? 1 : 0) * .05; if (lent > .6 && ech > .45) { ech *= .75; lent = 0 } }
-    const s = lire(), voulu = !s.theme || FIXES.includes(s.theme) || !S[s.theme] ? 'soleil' : s.theme; if (nom === null) nom = voulu; if (nom !== voulu) { O -= dt * 4; if (O <= 0 || calme.matches) { O = 0; nom = voulu; c = null } } else O = Math.min(1, calme.matches ? 1 : O + dt * 1.8);
-    const k = Math.min(devicePixelRatio || 1, nom === 'soleil' ? 1.5 : 1.25) * ech, w = Math.round(cv.clientWidth * k), h = Math.round(cv.clientHeight * k); if (!w || !h) return; if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h) }
+    id = requestAnimationFrame(image); if (document.hidden || cv.hidden || !vu || perdu) { repere = 0; return } if (t - der < pas - 4) return; const ecart = t - der, dt = Math.min(.1, ecart / 1000); der = t;
+    rythme(t, ecart);
+    const s = lire(), voulu = !s.theme || FIXES.includes(s.theme) || !S[s.theme] ? 'soleil' : s.theme; if (nom === null) nom = voulu; if (nom !== voulu) { repere = 0; O -= dt * 4; if (O <= 0 || calme.matches) { O = 0; nom = voulu; c = null } } else O = Math.min(1, calme.matches ? 1 : O + dt * 1.8);
+    const W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return; const plein = Math.min(devicePixelRatio || 1, nom === 'soleil' ? 2 : 1.5, Math.sqrt(3.4e6 / (W * H))), k = Math.max(Math.min(1, plein), plein * ech), w = Math.round(W * k), h = Math.round(H * k); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h } gl.viewport(0, 0, w, h);
     const but = { N: s.niveau, E: s.marche ? 1 : 0, H: s.h ?? .3, X: s.x ?? .5, F: s.force ?? 1, A: hex(s.accent), B: hex(s.fond), P: hex(s.pause), M: s.fixe ? [0, 0] : [mx, my] };
     if (!c || calme.matches) c = but; else { const q = 1 - Math.exp(-dt * 1.9), q2 = 1 - Math.exp(-dt * 4); for (const x in but) c[x] = Array.isArray(but[x]) ? c[x].map((v, i) => v + (but[x][i] - v) * q2) : c[x] + (but[x] - c[x]) * (x === 'N' || x === 'E' ? q : q2) }
     const { p, U, t: tx } = programme(nom); gl.useProgram(p); if (tx) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tx); gl.uniform1i(U.I, 0) }
     gl.uniform2f(U.R, w, h); gl.uniform2fv(U.M, c.M); gl.uniform1f(U.T, calme.matches ? 8 : (t / 1000 + 20) % 3600); gl.uniform1f(U.O, O * O * (3 - 2 * O)); for (const x of 'NEHXF') gl.uniform1f(U[x], c[x]); for (const x of 'ABP') gl.uniform3fv(U[x], c[x]); gl.drawArrays(gl.TRIANGLES, 0, 3);
-  }; id = requestAnimationFrame(image); return { stop() { cancelAnimationFrame(id); io.disconnect(); removeEventListener('pointermove', bouge) } };
+  }; id = requestAnimationFrame(image); return { stop() { cancelAnimationFrame(id); io.disconnect(); removeEventListener('pointermove', bouge); if (!cv.isConnected) gl.getExtension('WEBGL_lose_context')?.loseContext() } };
 };
 }
 // Le verre : le bord dévie vraiment ce qui passe derrière (Chrome et Edge). Ailleurs, flou et reflets seulement.

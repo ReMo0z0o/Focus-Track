@@ -7,7 +7,7 @@ export interface SceneState {
   accent: string
   fond: string
   pause: string
-  /** 0..1, today's progress towards the goal: how high the light stands. */
+  /** 0..1, how high the light stands: 1 after two hours of focus in the session. */
   niveau: number
   /** false while paused: the scene goes cold. */
   marche: boolean

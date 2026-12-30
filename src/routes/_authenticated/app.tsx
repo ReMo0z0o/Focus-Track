@@ -110,10 +110,6 @@ function SessionPage() {
     </span>
   )
 
-  // The light on the horizon is today's goal.
-  useEffect(() => {
-    document.documentElement.style.setProperty('--niveau', String(goalPct / 100))
-  }, [goalPct])
   const reste = Math.max(0, DAILY_GOAL_SECONDS - todayFocus)
 
   const semaine = useMemo(() => dailyBuckets((sessionsQuery.data ?? []).filter((s) => s.id !== active?.id), 7, new Date(nowTs)), [sessionsQuery.data, active?.id, Math.floor(nowTs / 60000)])
@@ -123,6 +119,12 @@ function SessionPage() {
   /* ---------------- worlds, one tap away ---------------- */
   const [plateau, setPlateau] = useState<'monde' | 'fin' | null>(null)
   const [bilan, setBilan] = useState<{ focus: number; idle: number } | null>(null)
+  // The light rises with this session: under the horizon at the start, fully up after two hours.
+  // It stays where it got to while the summary is open.
+  const light = Math.min(1, (active ? focusSeconds : (bilan?.focus ?? 0)) / DAILY_GOAL_SECONDS)
+  useEffect(() => {
+    document.documentElement.style.setProperty('--niveau', light.toFixed(4))
+  }, [light])
   const updateProfileFn = useServerFn(updateProfile)
   const queryClient = useQueryClient()
   const jalons = useMemo(() => mergeMilestones(normalizeMilestones(profileQuery.data?.milestones), computeMilestones(sessionsQuery.data ?? [], new Date())), [profileQuery.data?.milestones, sessionsQuery.data])
@@ -256,7 +258,7 @@ function SessionPage() {
           <div className="modal bilan" data-verre="70" role="dialog" aria-modal="true" aria-labelledby="bilan-t">
             <GradeEmblem level={grade} width={132} />
             <h2 id="bilan-t">{fmtDuration(bilan.focus)}, kept</h2>
-            <p className="modal-text">{reste > 0 ? `${fmtDuration(reste)} more today and the light is fully up.` : 'Today counts toward your grade.'}</p>
+            <p className="modal-text">{reste > 0 ? `${fmtDuration(reste)} more today and you reach your goal.` : 'Today counts toward your grade.'}</p>
             <div className="pause-facts">
               <div><div className="label">Pause</div><div className="value">{fmtDuration(bilan.idle)}</div></div>
               <div><div className="label">Today</div><div className="value">{fmtDuration(todayFocus)}</div></div>
