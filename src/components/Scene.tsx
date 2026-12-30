@@ -18,6 +18,8 @@ export function Scene() {
     const page = path.split('/')[1] || 'home'
     document.documentElement.dataset.page = page
     delete document.documentElement.dataset.calme
+    // The home page draws its own scenes.
+    if (ref.current) ref.current.hidden = page === 'home'
   }, [path])
 
   useEffect(() => {
