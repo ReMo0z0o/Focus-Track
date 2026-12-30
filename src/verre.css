@@ -176,12 +176,7 @@ body:has(.bilan) .toast-stack{display:none}
 canvas[data-vivant]{background-image:none!important}
 .emblem3d.locked{filter:drop-shadow(0 24px 44px rgb(0 0 0/.55));opacity:1}
 /* avant le décor animé, ou s'il ne charge pas */
-#ciel{background:var(--bg) url(/fg/amber.webp) center/cover}
-[data-theme=ember] #ciel{background-image:url(/fg/ember.webp)}
-[data-theme=forest] #ciel{background-image:url(/fg/forest.webp)}
-[data-theme=ocean] #ciel{background-image:url(/fg/ocean.webp)}
-[data-theme=violet] #ciel{background-image:url(/fg/violet.webp)}
-[data-theme=aurora] #ciel{background-image:url(/fg/aurora.webp)}
+#ciel{background:var(--bg) center/cover}
 [data-theme=abyss] #ciel{background-image:url(/fg/abyss.webp)}
 [data-theme=dragon] #ciel{background-image:url(/fg/dragon.webp)}
 [data-theme=fire] #ciel{background-image:url(/fg/fire.webp)}
@@ -192,3 +187,12 @@ canvas[data-vivant]{background-image:none!important}
 [data-theme=space] #ciel{background-image:url(/fg/space.webp)}
 [data-theme=storm] #ciel{background-image:url(/fg/storm.webp)}
 [data-theme=street] #ciel{background-image:url(/fg/street.webp)}
+/* emblèmes filmés, quand le navigateur n'a pas de 3D */
+.embleme img{position:absolute;left:-20%;top:-20%;width:140%;height:140%;max-width:none;pointer-events:none}
+.emblem-drawn{position:relative}.emblem-drawn img,.emblem-drawn>div{position:absolute;inset:0;width:100%;height:100%;max-width:none;pointer-events:none;user-select:none}.emblem-drawn>div{background-size:1000% 600%;visibility:hidden}
+/* leur lueur est en CSS, plus douce que dans une image, et plus forte à chaque grade */
+.emblem-drawn::before,.embleme:has(img)::before{content:"";position:absolute;inset:-8%;border-radius:50%;background:radial-gradient(closest-side,var(--lueur,#ffb24a) 30%,transparent);opacity:var(--force,.2);animation:lueur-grade 3.2s ease-in-out infinite;pointer-events:none}
+@keyframes lueur-grade{50%{opacity:calc(var(--force,.2)*1.45)}}
+:is(.emblem3d,.grade-card).grade-0{--lueur:#a07a5c;--force:.05}:is(.emblem3d,.grade-card).grade-1{--lueur:#d98a4e;--force:.09}:is(.emblem3d,.grade-card).grade-2{--lueur:#ff7a2a;--force:.13}:is(.emblem3d,.grade-card).grade-3{--lueur:#ffa52e;--force:.16}:is(.emblem3d,.grade-card).grade-4{--lueur:#ffc23a;--force:.19}:is(.emblem3d,.grade-card).grade-5{--lueur:#fff0c8;--force:.22}
+.emblem3d:has(.emblem-drawn){filter:none}
+@media(prefers-reduced-motion:reduce){.emblem-drawn::before,.embleme:has(img)::before{animation:none}}

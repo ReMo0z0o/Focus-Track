@@ -1,0 +1,35 @@
+/*
+ * The sun themes: a real sea, a sun that climbs with the session, no graphics card needed.
+ * --n: 0 under the horizon, 1 fully up. --h: height of the horizon. --lum: colour of the light.
+ */
+.aube{--h:30%;--lum:var(--accent,#f6ac3d);--creux:var(--fond-lum,#e8791a);--d:min(28vh,44vw);position:absolute;inset:0;overflow:hidden;background:var(--bg,#0b0e14);pointer-events:none;isolation:isolate}
+.aube div,.aube i{position:absolute;display:block}
+.aube-ciel{inset:0 0 var(--h);overflow:hidden;background:url(/fg/aube/ciel.webp) center bottom/cover,color-mix(in srgb,var(--creux) calc(16% + 20%*var(--n,0)),#5b606d);background-blend-mode:multiply}
+/* lueur de l'horizon : là avant le soleil, puis elle grandit */
+.aube-lueur{left:-10%;right:-10%;bottom:0;height:100%;background:radial-gradient(58% 72% at 50% 100%,color-mix(in srgb,var(--creux) 62%,transparent),color-mix(in srgb,var(--creux) 25%,transparent) 34%,color-mix(in srgb,var(--creux) 7%,transparent) 66%,transparent);opacity:calc(.42 + .58*var(--n,0));mix-blend-mode:screen}
+.aube-monte{left:50%;bottom:0;width:var(--d);height:var(--d);margin-left:calc(var(--d)/-2);transform:translateY(calc(var(--d)*(1 - 1.1*var(--n,0))));transition:transform 9s linear}
+.aube-halo{inset:-150%;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--lum) 78%,transparent) 24%,color-mix(in srgb,var(--creux) 40%,transparent) 32%,color-mix(in srgb,var(--creux) 17%,transparent) 48%,color-mix(in srgb,var(--creux) 5%,transparent) 72%,transparent);mix-blend-mode:screen}
+.aube-soleil{inset:0;border-radius:50%;background:radial-gradient(60% 46% at 50% 26%,rgb(255 246 226/.62),transparent 100%),linear-gradient(color-mix(in srgb,var(--lum) 84%,#fff),var(--lum) 46%,var(--creux) 100%);box-shadow:inset 0 0 calc(var(--d)*.07) color-mix(in srgb,var(--creux) 45%,transparent),0 0 calc(var(--d)*.03) var(--lum)}
+/* brume : le bas du disque se perd un peu dans l'air */
+.aube-brume{left:0;right:0;bottom:0;height:9%;background:linear-gradient(transparent,color-mix(in srgb,var(--creux) 40%,var(--bg,#0b0e14)));opacity:.42}
+.aube-mer{left:0;right:0;bottom:0;height:var(--h);overflow:hidden;background:url(/fg/aube/mer.webp) center top/max(100%,1440px) 100%,color-mix(in srgb,var(--creux) calc(20% + 34%*var(--n,0)),#4a4f5b);background-blend-mode:multiply}
+.aube-teinte{inset:0;background:linear-gradient(color-mix(in srgb,var(--creux) 46%,transparent),color-mix(in srgb,var(--creux) 10%,transparent) 42%,transparent),radial-gradient(46% 130% at 50% 0,color-mix(in srgb,var(--creux) 52%,transparent),transparent);opacity:calc(.16 + .44*var(--n,0));mix-blend-mode:screen}
+.aube-reflet{top:0;left:50%;width:max(calc(var(--d)*3.1),340px);aspect-ratio:1500/1775;background:linear-gradient(color-mix(in srgb,var(--lum) 40%,#fff),color-mix(in srgb,var(--lum) 82%,#fff) 22%,color-mix(in srgb,var(--lum) 80%,var(--creux)) 60%);transform:translateX(-50%) scaleX(calc(.5 + .5*var(--n,0)));opacity:calc(.2 + .8*var(--n,0))}
+.aube-reflet.un{-webkit-mask:url(/fg/aube/reflet-1.webp) top/100% 100% no-repeat;mask:url(/fg/aube/reflet-1.webp) top/100% 100% no-repeat;animation:aube-un 7s ease-in-out infinite}
+.aube-reflet.deux{-webkit-mask:url(/fg/aube/reflet-2.webp) top/100% 100% no-repeat;mask:url(/fg/aube/reflet-2.webp) top/100% 100% no-repeat;animation:aube-deux 7s ease-in-out infinite}
+@keyframes aube-un{50%{opacity:calc(.06 + .34*var(--n,0))}}
+@keyframes aube-deux{0%,to{opacity:calc(.06 + .3*var(--n,0))}}
+.aube-ligne{left:0;right:0;bottom:var(--h);height:2px;margin-bottom:-1px;background:radial-gradient(closest-side,color-mix(in srgb,var(--lum) 80%,#fff),var(--creux) 40%,transparent);opacity:calc(.35 + .35*var(--n,0));filter:blur(1px)}
+.aube-grain{inset:0;background:url(/fg/aube/grain.png);opacity:.22}
+@media(prefers-reduced-motion:reduce){.aube-reflet,.aube-monte{animation:none!important;transition:none!important}.aube-reflet.deux{display:none}}
+
+/* la couleur profonde de chaque thème : halo, bas du disque, reflet sur l'eau */
+:root[data-theme=ember]{--fond-lum:#ec3f26}:root[data-theme=forest]{--fond-lum:#14a565}:root[data-theme=ocean]{--fond-lum:#1f7fe0}:root[data-theme=violet]{--fond-lum:#6f43ee}:root[data-theme=aurora]{--fond-lum:#eca23a}
+
+/* dans l'app : plein cadre pendant la séance, à ras de la page ailleurs */
+.aube.est-fond{position:fixed;z-index:-1;--n:calc(var(--niveau,0)*.3);--h:12%}
+html[data-page=app] .aube.est-fond{--n:var(--niveau,0);--h:30%}
+html[data-page=home] .aube.est-fond,:root:is([data-theme=abyss],[data-theme=dragon],[data-theme=fire],[data-theme=future],[data-theme=jungle],[data-theme=polar],[data-theme=sakura],[data-theme=space],[data-theme=storm],[data-theme=street]) .aube.est-fond{display:none}
+/* en pause, la lumière refroidit */
+html[data-etat=pause] .aube.est-fond{--lum:var(--pause);--creux:color-mix(in srgb,var(--pause) 62%,#0b1030)}
+@media(max-width:760px){html[data-page=app] .aube.est-fond{--h:42%}}

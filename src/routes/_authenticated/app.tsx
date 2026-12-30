@@ -123,7 +123,7 @@ function SessionPage() {
   // It stays where it got to while the summary is open.
   const light = Math.min(1, (active ? focusSeconds : (bilan?.focus ?? 0)) / DAILY_GOAL_SECONDS)
   useEffect(() => {
-    document.documentElement.style.setProperty('--niveau', light.toFixed(4))
+    document.documentElement.style.setProperty('--niveau', light.toFixed(3))
   }, [light])
   const updateProfileFn = useServerFn(updateProfile)
   const queryClient = useQueryClient()
@@ -228,7 +228,7 @@ function SessionPage() {
             const libre = isUnlocked(t.condition, jalons)
             return (
               <button key={t.id} type="button" disabled={!libre} aria-pressed={theme === t.id} title={libre ? t.tagline : 'Locked, see Rewards'} onClick={() => choisir(t.id)}>
-                <img src={`/fg/${t.id}.webp`} alt="" />{t.name}
+                <img src={`/fg/mini/${t.id}.webp`} alt="" />{t.name}
               </button>
             )
           })}

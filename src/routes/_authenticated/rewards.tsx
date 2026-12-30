@@ -197,7 +197,7 @@ function RewardsPage() {
               >
                 <div
                   className={`theme-preview${t.animated ? ' monde' : ''}`}
-                  style={{ '--k': t.preview.accent, '--f': t.preview.bg, backgroundImage: `url(/fg/${t.id}.webp)` } as any}
+                  style={{ '--k': t.preview.accent, '--f': t.preview.bg, backgroundImage: `url(/fg/mini/${t.id}.webp)` } as any}
                   aria-hidden="true"
                 >
                   <b>42:18</b>

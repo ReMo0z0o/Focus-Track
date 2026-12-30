@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react'
+
 /**
  * Living backdrops, glass refraction and grade emblems. Browser only, so it is
  * loaded on demand from effects and never reaches the server bundle.
@@ -26,7 +28,11 @@ declare global {
       read: () => { niveau: number; rx: number; ry: number; verrou?: boolean; anim?: number; recul?: number },
       options?: { aa?: number; serie?: number },
     ) => Stop | null
-    grades: { poser: (canvas: HTMLCanvasElement, level: number) => () => void }
+    grades: {
+      poser: (canvas: HTMLCanvasElement, level: number) => () => void
+      /** Whether this browser can draw the emblems in 3D. */
+      marche: () => Promise<boolean>
+    }
   }
 }
 
@@ -52,4 +58,19 @@ async function fetchFg(attempt = 0): Promise<void> {
 export function loadFg(): Promise<void> {
   loading ??= fetchFg()
   return loading
+}
+
+/** `undefined` until known. When false, use the pre-drawn emblems (`grade-N-anime`, `grade-N-tour`). */
+export function useEmblem3D(): boolean | undefined {
+  const [works, setWorks] = useState<boolean>()
+  useEffect(() => {
+    let gone = false
+    void loadFg()
+      .then(() => window.grades.marche())
+      .then((ok) => !gone && setWorks(ok))
+    return () => {
+      gone = true
+    }
+  }, [])
+  return works
 }

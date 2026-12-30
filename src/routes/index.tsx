@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { Link, createFileRoute } from '@tanstack/react-router'
+import { Dawn } from '@/components/Dawn'
 import { loadFg } from '@/fg'
 import { useAuth } from '@/routes/__root'
 
@@ -53,9 +54,6 @@ function LandingPage() {
   const root = useRef<HTMLDivElement>(null)
   const day = useRef<HTMLElement>(null)
   const desk = useRef<HTMLElement>(null)
-  const sky = useRef<HTMLCanvasElement>(null)
-  const last = useRef<HTMLCanvasElement>(null)
-  const progress = useRef(0)
   const [moment, setMoment] = useState(MOMENTS[0]![1])
   const [minutes, setMinutes] = useState(0)
   const [step, setStep] = useState(0)
@@ -69,8 +67,8 @@ function LandingPage() {
       const r = day.current.getBoundingClientRect()
       const p = clamp(-r.top / (r.height - h))
       const worked = clamp((p - 0.2) / 0.68)
-      progress.current = worked
       const s = day.current.style
+      s.setProperty('--n', (0.12 + 0.88 * worked).toFixed(3))
       s.setProperty('--o1', String(1 - clamp(p / 0.16)))
       s.setProperty('--o2', String(clamp((p - 0.15) / 0.08)))
       s.setProperty('--vis', p >= 0.16 ? 'hidden' : 'visible')
@@ -90,20 +88,6 @@ function LandingPage() {
     return () => {
       removeEventListener('scroll', onScroll)
       removeEventListener('resize', onScroll)
-    }
-  }, [])
-
-  useEffect(() => {
-    const stops: (() => void)[] = []
-    let gone = false
-    void loadFg().then(() => {
-      if (gone) return
-      if (sky.current) stops.push(window.horizon(sky.current, () => ({ ...AMBER, niveau: 0.12 + 0.88 * progress.current, h: innerWidth < 761 ? 0.24 : 0.25 })).stop)
-      if (last.current) stops.push(window.horizon(last.current, () => ({ ...AMBER, niveau: 1, h: 0.26 })).stop)
-    })
-    return () => {
-      gone = true
-      stops.forEach((stop) => stop())
     }
   }, [])
 
@@ -130,7 +114,7 @@ function LandingPage() {
       <main id="top">
         <section className="lp-jour" ref={day}>
           <div>
-            <canvas ref={sky} aria-hidden="true" />
+            <Dawn />
             <div className="lp-acc" style={{ visibility: 'var(--vis)' as CSSProperties['visibility'] }}>
               <h1>Know when you actually worked</h1>
               <p>Leave it open on your computer and get on with your work. When your keyboard and mouse go quiet, FocusGuard asks if you're still there, and stops the clock if you're not.</p>
@@ -198,7 +182,7 @@ function LandingPage() {
         <Worlds />
 
         <section className="lp-fin" id="start">
-          <canvas ref={last} aria-hidden="true" />
+          <Dawn style={{ '--n': 1, '--h': '26%' } as CSSProperties} />
           <h2>Your next hour, counted honestly</h2>
           <div className="lp-duo lp-un lp-verre" data-verre="60"><Go className="lp-btn lp-p" guest="Create an account" member="Open the app" /></div>
         </section>
@@ -325,7 +309,7 @@ function Worlds() {
         <div className="lp-rail lp-verre" data-verre="56" role="group" aria-label="Worlds">
           {WORLDS.map((w, i) => (
             <button key={w.id} type="button" aria-pressed={i === index} onClick={() => setIndex(i)}>
-              <img src={`/fg/${w.id}.webp`} alt="" />
+              <img src={`/fg/mini/${w.id}.webp`} alt="" />
               {w.name}
             </button>
           ))}

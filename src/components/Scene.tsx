@@ -1,8 +1,9 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useRouterState } from '@tanstack/react-router'
+import { Dawn } from '@/components/Dawn'
 import { loadFg } from '@/fg'
 
-/** Themes that share the sun over the sea, each in its own accent. */
+/** Themes that share the sun over the sea (Dawn). The others are animated worlds. */
 const SUN = ['amber', 'ember', 'forest', 'ocean', 'violet', 'aurora']
 
 /**
@@ -12,6 +13,7 @@ const SUN = ['amber', 'ember', 'forest', 'ocean', 'violet', 'aurora']
  */
 export function Scene() {
   const ref = useRef<HTMLCanvasElement>(null)
+  const [world, setWorld] = useState(false)
   const path = useRouterState({ select: (s) => s.location.pathname })
 
   useEffect(() => {
@@ -20,9 +22,23 @@ export function Scene() {
     delete document.documentElement.dataset.calme
     // The home page draws its own scenes.
     if (ref.current) ref.current.hidden = page === 'home'
-  }, [path])
+  }, [path, world])
+
+  // Glass refraction and highlights, whatever the theme.
+  useEffect(() => void loadFg(), [])
+
+  // The theme is set on <html> by applyTheme, outside React.
+  useEffect(() => {
+    const root = document.documentElement
+    const read = () => setWorld(!SUN.includes(root.dataset.theme ?? 'amber'))
+    read()
+    const watch = new MutationObserver(read)
+    watch.observe(root, { attributes: true, attributeFilter: ['data-theme'] })
+    return () => watch.disconnect()
+  }, [])
 
   useEffect(() => {
+    if (!world) return
     const root = document.documentElement
     let stop: (() => void) | undefined
     let gone = false
@@ -30,19 +46,15 @@ export function Scene() {
       if (gone || !ref.current) return
       stop = window.horizon(ref.current, () => {
         const css = getComputedStyle(root)
-        const theme = root.dataset.theme ?? 'amber'
         const session = root.dataset.page === 'app'
-        const sun = SUN.includes(theme)
-        const level = parseFloat(css.getPropertyValue('--niveau')) || 0
         return {
-          theme,
+          theme: root.dataset.theme ?? 'amber',
           accent: css.getPropertyValue('--accent'),
           fond: css.getPropertyValue('--bg'),
           pause: css.getPropertyValue('--pause'),
-          niveau: level * (session || !sun ? 1 : 0.3),
+          niveau: parseFloat(css.getPropertyValue('--niveau')) || 0,
           marche: root.dataset.etat !== 'pause',
-          h: session ? (innerWidth < 761 ? 0.42 : 0.3) : 0.12,
-          force: session ? 1 : sun ? 0.9 : 0.55,
+          force: session ? 1 : 0.55,
         }
       }).stop
     })
@@ -50,11 +62,12 @@ export function Scene() {
       gone = true
       stop?.()
     }
-  }, [])
+  }, [world])
 
   return (
     <>
-      <canvas ref={ref} id="ciel" aria-hidden="true" />
+      <Dawn className="est-fond" />
+      {world && <canvas ref={ref} id="ciel" aria-hidden="true" />}
       {/* Enamel relief shared by every avatar (see avatars.tsx). */}
       <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
         <filter id="email" x="-12%" y="-12%" width="124%" height="130%" colorInterpolationFilters="sRGB">

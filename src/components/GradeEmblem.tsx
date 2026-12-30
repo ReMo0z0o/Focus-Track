@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { loadFg } from '@/fg'
+import { useEmblem3D } from '@/fg'
 
 /** Pointy-top hexagon outline shared by the 2D emblem and the 3D prism. */
 export const HEX_POINTS: [number, number][] = [
@@ -89,23 +89,28 @@ const SPARKLES = [
  * `width < 60` renders a compact version (just bezel + animated flame) so
  * small badges stay legible.
  */
-/** Living flame: the higher the grade, the wilder it burns. Falls back to a still picture. */
+/** From this size on, the flame is worth a pre-drawn animation when 3D is not available. */
+const ANIMATED_FROM_PX = 100
+
+/** Living flame: the higher the grade, the wilder it burns. A still picture stands in until it is drawn. */
 export function GradeEmblem({ level, width = 132 }: { level: number; width?: number }) {
   const ref = useRef<HTMLCanvasElement>(null)
+  const works = useEmblem3D()
+  const drawn = works === false && width >= ANIMATED_FROM_PX
   useEffect(() => {
-    let remove: (() => void) | undefined
-    let gone = false
-    void loadFg().then(() => {
-      if (!gone && ref.current) remove = window.grades.poser(ref.current, level)
-    })
-    return () => {
-      gone = true
-      remove?.()
-    }
-  }, [level])
+    if (!works || !ref.current) return
+    return window.grades.poser(ref.current, level)
+  }, [works, level])
   return (
     <span className="embleme" style={{ width, height: width }} aria-hidden="true">
-      <canvas ref={ref} style={{ backgroundImage: `url(/fg/grade-${level}.webp)` }} />
+      {drawn ? (
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcSet={`/fg/grade-${level}.webp`} />
+          <img src={`/fg/grade-${level}-anime.webp`} alt="" />
+        </picture>
+      ) : (
+        <canvas ref={ref} style={{ backgroundImage: `url(/fg/grade-${level}.webp)` }} />
+      )}
     </span>
   )
 }
