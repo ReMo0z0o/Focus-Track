@@ -115,7 +115,9 @@ function SessionPage() {
 
   const semaine = useMemo(() => dailyBuckets((sessionsQuery.data ?? []).filter((s) => s.id !== active?.id), 7, new Date(nowTs)), [sessionsQuery.data, active?.id, Math.floor(nowTs / 60000)])
   const barres = semaine.map((b, i) => (i === semaine.length - 1 ? b.focus + focusSeconds : b.focus))
-  const haut = Math.max(DAILY_GOAL_SECONDS * 1.35, ...barres)
+  // Drawn by the minute: a bar that grows every second would never let the page rest
+  const traits = barres.map((v) => Math.floor(v / 60) * 60)
+  const haut = Math.max(DAILY_GOAL_SECONDS * 1.35, ...traits)
 
   /* ---------------- worlds, one tap away ---------------- */
   const [plateau, setPlateau] = useState<'monde' | 'fin' | null>(null)
@@ -124,7 +126,12 @@ function SessionPage() {
   // It stays where it got to while the summary is open.
   const light = Math.min(1, (active ? focusSeconds : (bilan?.focus ?? 0)) / DAILY_GOAL_SECONDS)
   useEffect(() => {
-    document.documentElement.style.setProperty('--niveau', light.toFixed(3))
+    const root = document.documentElement
+    const next = light.toFixed(3)
+    const before = root.style.getPropertyValue('--niveau')
+    if (next === before) return
+    root.dataset.pas = Math.abs(light - Number(before)) < 0.01 ? 'petit' : 'grand'
+    root.style.setProperty('--niveau', next)
   }, [light])
   const updateProfileFn = useServerFn(updateProfile)
   const queryClient = useQueryClient()
@@ -218,7 +225,7 @@ function SessionPage() {
           <h2>This week</h2>
           <div className="barres" role="img" aria-label={semaine.map((b, i) => `${b.date.toLocaleDateString(APP_LOCALE, { weekday: 'long' })} ${fmtDuration(barres[i]!)}`).join(', ')}>
             <u style={{ bottom: `${(DAILY_GOAL_SECONDS / haut) * 100}%` }}><span>{DAILY_GOAL_SECONDS / 3600}h</span></u>
-            {barres.map((v, i) => <span key={i} className={`${v >= DAILY_GOAL_SECONDS ? 'ok' : ''}${i === 6 ? ' auj' : ''}`}><i style={{ height: `${Math.max(2.5, (v / haut) * 100)}%` }} /></span>)}
+            {traits.map((v, i) => <span key={i} className={`${v >= DAILY_GOAL_SECONDS ? 'ok' : ''}${i === 6 ? ' auj' : ''}`}><i style={{ height: `${Math.max(2.5, (v / haut) * 100)}%` }} /></span>)}
           </div>
           <div className="jours" aria-hidden="true">{semaine.map((b, i) => <span key={i} className={i === 6 ? 'auj' : ''}>{b.date.toLocaleDateString(APP_LOCALE, { weekday: 'narrow' })}</span>)}</div>
         </section>

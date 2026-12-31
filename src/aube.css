@@ -15,10 +15,8 @@
 .aube-mer{left:0;right:0;bottom:0;height:var(--h);overflow:hidden;background:url(/fg/aube/mer.webp) center top/max(100%,1440px) 100%,color-mix(in srgb,var(--creux) calc(20% + 34%*var(--n,0)),#4a4f5b);background-blend-mode:multiply}
 .aube-teinte{inset:0;background:linear-gradient(color-mix(in srgb,var(--creux) 46%,transparent),color-mix(in srgb,var(--creux) 10%,transparent) 42%,transparent),radial-gradient(46% 130% at 50% 0,color-mix(in srgb,var(--creux) 52%,transparent),transparent);opacity:calc(.16 + .44*var(--n,0));mix-blend-mode:screen}
 .aube-reflet{top:0;left:50%;width:max(calc(var(--d)*3.1),340px);aspect-ratio:1500/1775;background:linear-gradient(color-mix(in srgb,var(--lum) 40%,#fff),color-mix(in srgb,var(--lum) 82%,#fff) 22%,color-mix(in srgb,var(--lum) 80%,var(--creux)) 60%);transform:translateX(-50%) scaleX(calc(.5 + .5*var(--n,0)));opacity:calc(.2 + .8*var(--n,0))}
-.aube-reflet.un{-webkit-mask:url(/fg/aube/reflet-1.webp) top/100% 100% no-repeat;mask:url(/fg/aube/reflet-1.webp) top/100% 100% no-repeat;animation:aube-un 7s ease-in-out infinite}
-.aube-reflet.deux{-webkit-mask:url(/fg/aube/reflet-2.webp) top/100% 100% no-repeat;mask:url(/fg/aube/reflet-2.webp) top/100% 100% no-repeat;animation:aube-deux 7s ease-in-out infinite}
-@keyframes aube-un{50%{opacity:calc(.06 + .34*var(--n,0))}}
-@keyframes aube-deux{0%,to{opacity:calc(.06 + .3*var(--n,0))}}
+.aube-reflet.un{-webkit-mask:url(/fg/aube/reflet-1.webp) top/100% 100% no-repeat;mask:url(/fg/aube/reflet-1.webp) top/100% 100% no-repeat}
+.aube-reflet.deux{-webkit-mask:url(/fg/aube/reflet-2.webp) top/100% 100% no-repeat;mask:url(/fg/aube/reflet-2.webp) top/100% 100% no-repeat;opacity:calc(.06 + .3*var(--n,0))}
 .aube-ligne{left:0;right:0;bottom:var(--h);height:2px;margin-bottom:-1px;background:radial-gradient(closest-side,color-mix(in srgb,var(--lum) 80%,#fff),var(--creux) 40%,transparent);opacity:calc(.35 + .35*var(--n,0));filter:blur(1px)}
 .aube-grain{inset:0;background:url(/fg/aube/grain.png);opacity:.22}
 @media(prefers-reduced-motion:reduce){.aube-reflet,.aube-monte{animation:none!important;transition:none!important}.aube-reflet.deux{display:none}}
@@ -30,6 +28,8 @@
 .aube.est-fond{position:fixed;z-index:-1;--n:calc(var(--niveau,0)*.3);--h:12%}
 html[data-page=app] .aube.est-fond{--n:var(--niveau,0);--h:30%}
 html[data-page=home] .aube.est-fond,:root:is([data-theme=abyss],[data-theme=dragon],[data-theme=fire],[data-theme=future],[data-theme=jungle],[data-theme=polar],[data-theme=sakura],[data-theme=space],[data-theme=storm],[data-theme=street]) .aube.est-fond{display:none}
+/* un pas trop petit pour se voir ne mérite pas une glissade de 9 secondes */
+html[data-pas=petit] .aube.est-fond .aube-monte{transition:none}
 /* en pause, la lumière refroidit */
 html[data-etat=pause] .aube.est-fond{--lum:var(--pause);--creux:color-mix(in srgb,var(--pause) 62%,#0b1030)}
 @media(max-width:760px){html[data-page=app] .aube.est-fond{--h:42%}}

@@ -109,7 +109,7 @@ function Picker() {
   const late = !!active && unassigned >= LEEWAY
   const pick = (s: Subject) => work.choose(s, late && past)
   const row = (s: Subject, end?: ReactNode, name = s.title, place = s.path) => (
-    <button key={`${s.kind}${s.id}`} type="button" className="choix" aria-pressed={subject?.id === s.id} onClick={() => pick(s)}>
+    <button key={`${s.kind}${s.id}`} type="button" className="ligne-sujet" aria-pressed={subject?.id === s.id} onClick={() => pick(s)}>
       <Dot color={s.color} />
       <span><b>{name}</b>{place && <small>{place}</small>}</span>
       {end && <em>{end}</em>}

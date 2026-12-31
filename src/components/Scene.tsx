@@ -4,7 +4,7 @@ import { Dawn } from '@/components/Dawn'
 import { loadFg } from '@/fg'
 
 /** Themes that share the sun over the sea (Dawn). The others are animated worlds. */
-const SUN = ['amber', 'ember', 'forest', 'ocean', 'violet', 'aurora']
+const SUN = ['amber', 'ember', 'forest', 'ocean', 'violet', 'aurora', 'eco']
 
 /**
  * The full-page backdrop. The light rises with the running session

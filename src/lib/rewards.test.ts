@@ -198,6 +198,7 @@ describe('reward catalogs', () => {
     expect(new Set(avatarIds).size).toBe(avatarIds.length)
     expect(themeIds).toContain('amber')
     expect(avatarIds).toContain('spark')
+    expect(isUnlocked(THEMES.find((t) => t.id === 'eco')!.condition, EMPTY_MILESTONES)).toBe(true)
   })
 
   it('every user starts with at least one unlocked theme and avatar', () => {

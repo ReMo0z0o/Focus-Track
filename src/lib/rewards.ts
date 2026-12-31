@@ -262,6 +262,13 @@ export const THEMES: ThemeDef[] = [
     preview: { accent: '#f6ac3d', accentStrong: '#ffc46b', bg: '#0b0e14', surface: '#141926' },
   },
   {
+    id: 'eco',
+    name: 'Eco',
+    tagline: 'No motion, no glass. The lightest on your computer.',
+    condition: { kind: 'free' },
+    preview: { accent: '#f6ac3d', accentStrong: '#ffc46b', bg: '#0f131b', surface: '#1a202c' },
+  },
+  {
     id: 'ember',
     name: 'Emberglow',
     tagline: 'Coals burning late into the night.',

@@ -19,7 +19,7 @@ import { supabase } from '@/integrations/supabase/client'
 import { unlinkEveryone } from '@/lib/supcourses'
 import { ToastProvider } from '@/components/Toaster'
 import { Scene } from '@/components/Scene'
-import { ThemeBackdrop } from '@/components/ThemeBackdrop'
+import { Creatures } from '@/components/Creatures'
 import { DEFAULT_THEME } from '@/lib/rewards'
 import { THEME_BOOT_SCRIPT, applyTheme } from '@/lib/theme'
 import stylesUrl from '@/styles.css?url'
@@ -178,7 +178,7 @@ function RootComponent() {
         <AuthProvider>
           <ToastProvider>
             <Scene />
-            <ThemeBackdrop />
+            <Creatures />
             <Outlet />
           </ToastProvider>
         </AuthProvider>

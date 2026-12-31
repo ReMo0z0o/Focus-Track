@@ -901,6 +901,40 @@ function renderLayers(theme: string): ReactNode | null {
   }
 }
 
+/** The sound of the street, without its scene: the wall is drawn by fg/scene.js now. */
+function StreetSound() {
+  // Room tone, only if the user asked for it. The audio context is locked
+  // until a real gesture, so the first attempt usually fails on a fresh
+  // load — keep listening for a click until it takes. This effect always
+  // registers its cleanup, even when ambience is off, because the Settings
+  // toggle can start the hum while the theme is already mounted and it
+  // must not outlive the theme.
+  useEffect(() => {
+    const begin = () => {
+      if (!ambienceEnabled() || document.hidden) return
+      if (startAmbience()) {
+        window.removeEventListener('pointerdown', begin)
+        window.removeEventListener('keydown', begin)
+      }
+    }
+    begin()
+    window.addEventListener('pointerdown', begin)
+    window.addEventListener('keydown', begin)
+    const onVisibility = () => {
+      if (document.hidden) stopAmbience()
+      else begin()
+    }
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => {
+      window.removeEventListener('pointerdown', begin)
+      window.removeEventListener('keydown', begin)
+      document.removeEventListener('visibilitychange', onVisibility)
+      stopAmbience()
+    }
+  }, [])
+  return null
+}
+
 export function ThemeBackdrop() {
   const [theme, setTheme] = useState<string | null>(null)
   const [paused, setPaused] = useState(false)
@@ -923,6 +957,7 @@ export function ThemeBackdrop() {
   }, [])
 
   if (!theme) return null
+  if (theme === 'street') return <StreetSound />
   const layers = renderLayers(theme)
   if (!layers) return null
 
@@ -938,8 +973,6 @@ export function ThemeBackdrop() {
           pause modal when it comes to sleep on it. */}
       {theme === 'dragon' && <DragonLayer />}
       {theme === 'jungle' && <JunglePauseLayer />}
-      {/* The writer paints on top of the wall but stays behind the UI. */}
-      {theme === 'street' && <StreetLayer />}
     </>
   )
 }
@@ -2784,35 +2817,6 @@ function StreetLayer() {
     img.src = '/tag-locked-in.webp'
   }, [reduced])
 
-  // Room tone, only if the user asked for it. The audio context is locked
-  // until a real gesture, so the first attempt usually fails on a fresh
-  // load — keep listening for a click until it takes. This effect always
-  // registers its cleanup, even when ambience is off, because the Settings
-  // toggle can start the hum while the theme is already mounted and it
-  // must not outlive the theme.
-  useEffect(() => {
-    const begin = () => {
-      if (!ambienceEnabled() || document.hidden) return
-      if (startAmbience()) {
-        window.removeEventListener('pointerdown', begin)
-        window.removeEventListener('keydown', begin)
-      }
-    }
-    begin()
-    window.addEventListener('pointerdown', begin)
-    window.addEventListener('keydown', begin)
-    const onVisibility = () => {
-      if (document.hidden) stopAmbience()
-      else begin()
-    }
-    document.addEventListener('visibilitychange', onVisibility)
-    return () => {
-      window.removeEventListener('pointerdown', begin)
-      window.removeEventListener('keydown', begin)
-      document.removeEventListener('visibilitychange', onVisibility)
-      stopAmbience()
-    }
-  }, [])
 
   const layerRef = useRef<HTMLDivElement>(null)
   const artistRef = useRef<HTMLDivElement>(null)

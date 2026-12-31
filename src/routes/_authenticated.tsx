@@ -29,6 +29,7 @@ import { fmtClock } from '@/lib/stats'
 import { WorkPicker } from '@/components/Work'
 import { WorkProvider } from '@/lib/work-context'
 import { keepWanted } from '@/lib/supcourses'
+import { useRest } from '@/lib/rest'
 import { useToast } from '@/components/Toaster'
 import { useAuth } from '@/routes/__root'
 
@@ -167,6 +168,7 @@ function useRewardsSync() {
 }
 
 function AppShell() {
+  useRest()
   const { user, signOut } = useAuth()
   const profileQuery = useRewardsSync()
 

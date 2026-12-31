@@ -67,19 +67,25 @@ export function WorkProvider({ children }: { children: ReactNode }) {
   const [linked, setLinked] = useState(false)
   const [picking, setPicking] = useState(false)
 
+  const shown = useRef('')
   const edit = useCallback(
     (change: (s: WorkState) => WorkState) => {
       if (!userId) return EMPTY_WORK
       const before = read(userId)
       const after = change(before)
+      const text = JSON.stringify(after)
       if (after !== before) {
         try {
-          localStorage.setItem(STORE + userId, JSON.stringify(after))
+          localStorage.setItem(STORE + userId, text)
         } catch {
           // Storage full: best effort
         }
       }
-      setState(after)
+      // Read every second: only a real change is worth drawing again
+      if (text !== shown.current) {
+        shown.current = text
+        setState(after)
+      }
       return after
     },
     [userId],
