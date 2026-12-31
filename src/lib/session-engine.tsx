@@ -14,6 +14,8 @@ import { useIdleDetector } from '@/hooks/use-idle-detector'
 import type { IdleDetectorAPI, IdleState } from '@/hooks/use-idle-detector'
 import { DEFAULT_REMINDER_SOUND, playReminderSound, unlockAudio } from '@/lib/audio'
 import { MAX_PAUSE_SECONDS, fmtClock, fmtDuration } from '@/lib/stats'
+import { forgetUnsaved, keepUnsaved, readUnsaved } from '@/lib/unsaved'
+import type { Unsaved } from '@/lib/unsaved'
 import { useToast } from '@/components/Toaster'
 import { useAuth } from '@/routes/__root'
 
@@ -32,6 +34,10 @@ export const GRACE_SECONDS = 15
  * false positives while the user works in another window.
  */
 export const SLEEP_GAP_MS = 90_000
+
+/** After this long without an answer, a session is closed and saved later. */
+const SAVE_TIMEOUT_MS = 10_000
+const SAVE_RETRY_MS = 30_000
 
 const BASE_TITLE = 'FocusGuard, honest focus time'
 
@@ -348,6 +354,59 @@ export function SessionEngineProvider({ children }: { children: ReactNode }) {
     }
   }, [active, user, nowTs, resumes, idleSince, manualPause, pauseConfirmedAt])
 
+  /* ---------------- saving, now or later ---------------- */
+
+  const save = useCallback(
+    async (one: Unsaved): Promise<'saved' | 'missing' | 'later'> => {
+      try {
+        const answer = await Promise.race([
+          endSessionFn({
+            data: {
+              id: one.id,
+              focus_seconds: one.focus_seconds,
+              idle_seconds: one.idle_seconds,
+              resumes_count: one.resumes_count,
+              ended_ago_ms: Math.max(0, Date.now() - one.endedAt),
+            },
+          }),
+          new Promise<never>((_, reject) =>
+            setTimeout(() => reject(new Error('No answer')), SAVE_TIMEOUT_MS),
+          ),
+        ])
+        forgetUnsaved(one.id)
+        return answer.missing ? 'missing' : 'saved'
+      } catch {
+        return 'later'
+      }
+    },
+    [endSessionFn],
+  )
+
+  useEffect(() => {
+    if (!user) return
+    let busy = false
+    const retry = async () => {
+      if (busy || endingRef.current) return
+      busy = true
+      let saved = false
+      for (const one of readUnsaved()) {
+        if (one.userId === user.id && (await save(one)) !== 'later') saved = true
+      }
+      busy = false
+      if (saved) void queryClient.invalidateQueries({ queryKey: ['sessions'] })
+    }
+    void retry()
+    const timer = setInterval(() => void retry(), SAVE_RETRY_MS)
+    const onBack = () => void retry()
+    window.addEventListener('online', onBack)
+    window.addEventListener('focus', onBack)
+    return () => {
+      clearInterval(timer)
+      window.removeEventListener('online', onBack)
+      window.removeEventListener('focus', onBack)
+    }
+  }, [user, save, queryClient])
+
   const restoredRef = useRef(false)
 
   useEffect(() => {
@@ -373,16 +432,16 @@ export function SessionEngineProvider({ children }: { children: ReactNode }) {
         // Too old to resume meaningfully — close it with the counters we have
         // so it doesn't linger as a zero-second "in progress" row.
         localStorage.removeItem(PERSIST_KEY)
-        void endSessionFn({
-          data: {
-            id: snapshot.id,
-            focus_seconds: Math.floor(snapshot.focusMs / 1000),
-            idle_seconds: Math.floor(snapshot.idleMs / 1000),
-            resumes_count: snapshot.resumes,
-          },
-        })
-          .then(() => queryClient.invalidateQueries({ queryKey: ['sessions'] }))
-          .catch(() => {})
+        const ended: Unsaved = {
+          userId: snapshot.userId,
+          id: snapshot.id,
+          focus_seconds: Math.max(0, Math.floor(snapshot.focusMs / 1000)),
+          idle_seconds: Math.max(0, Math.floor(snapshot.idleMs / 1000)),
+          resumes_count: snapshot.resumes,
+          endedAt: snapshot.lastTick,
+        }
+        keepUnsaved(ended)
+        void save(ended).then(() => queryClient.invalidateQueries({ queryKey: ['sessions'] }))
         return
       }
       // Restore, classifying the offline gap explicitly: a quick reload (≤10s)
@@ -443,7 +502,7 @@ export function SessionEngineProvider({ children }: { children: ReactNode }) {
     } else {
       restore()
     }
-  }, [user, endSessionFn, queryClient, toast])
+  }, [user, save, queryClient, toast])
 
   /* ---------------- handlers ---------------- */
 
@@ -507,40 +566,42 @@ export function SessionEngineProvider({ children }: { children: ReactNode }) {
     }
   }, [idle, queryClient, resetSessionState, startMutation, toast])
 
-  const handleStop = useCallback(async () => {
+  const handleStop = useCallback(async (endedAgoMs = 0) => {
     const current = activeRef.current
-    if (!current || endingRef.current) return
+    if (!current || !user || endingRef.current) return
     endingRef.current = true
     setEnding(true)
     tick() // settle accounts up to this instant
-    const payload = {
+    const ended: Unsaved = {
+      userId: user.id,
       id: current.id,
-      focus_seconds: Math.floor(focusMsRef.current / 1000),
-      idle_seconds: Math.floor(idleMsRef.current / 1000),
+      focus_seconds: Math.max(0, Math.floor(focusMsRef.current / 1000)),
+      idle_seconds: Math.max(0, Math.floor(idleMsRef.current / 1000)),
       resumes_count: resumes,
+      endedAt: Date.now() - endedAgoMs,
+    }
+    // Written down first, so that nothing that happens next can lose it.
+    keepUnsaved(ended)
+    const result = await save(ended)
+    if (result === 'later') {
+      toast('Session closed. It will be saved as soon as the connection is back.')
+    } else if (result === 'missing') {
+      toast('Session closed. It had been deleted from your stats, so nothing was saved.')
+    } else {
+      toast(`Session saved, ${fmtDuration(ended.focus_seconds)} of focus`, 'success')
     }
     try {
-      await endSessionFn({ data: payload })
-      toast(
-        `Session saved, ${fmtDuration(payload.focus_seconds)} of focus`,
-        'success',
-      )
-      try {
-        localStorage.removeItem(PERSIST_KEY)
-      } catch {
-        // best effort
-      }
-      channelRef.current?.postMessage({ type: 'ended', id: current.id })
-      setActive(null)
-      resetSessionState()
-      void queryClient.invalidateQueries({ queryKey: ['sessions'] })
+      localStorage.removeItem(PERSIST_KEY)
     } catch {
-      toast('Could not save the session, it is still running. Try again.', 'error')
-    } finally {
-      endingRef.current = false
-      setEnding(false)
+      // best effort
     }
-  }, [endSessionFn, queryClient, resetSessionState, resumes, tick, toast])
+    channelRef.current?.postMessage({ type: 'ended', id: current.id })
+    setActive(null)
+    resetSessionState()
+    void queryClient.invalidateQueries({ queryKey: ['sessions'] })
+    endingRef.current = false
+    setEnding(false)
+  }, [queryClient, resetSessionState, resumes, save, tick, toast, user])
 
   const handlePause = useCallback(() => {
     if (!activeRef.current || pauseConfirmedRef.current !== null) return
@@ -601,7 +662,7 @@ export function SessionEngineProvider({ children }: { children: ReactNode }) {
     toast(
       `Paused for ${fmtDuration(MAX_PAUSE_SECONDS)}, session closed automatically.`,
     )
-    void handleStop()
+    void handleStop(excess)
   }, [active, pauseConfirmedAt, nowTs, handleStop, toast])
 
   /* ---------------- keyboard shortcut: P ---------------- */

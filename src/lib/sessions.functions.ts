@@ -66,7 +66,10 @@ export const startSession = createServerFn({ method: 'POST' })
     throw new Error(error.message)
   })
 
-/** Close a session with its final counters. */
+/**
+ * Close a session with its final counters. `missing` when it was deleted in
+ * the meantime: there is nothing left to save, and no reason to fail.
+ */
 export const endSession = createServerFn({ method: 'POST' })
   .validator(
     (input: {
@@ -74,11 +77,14 @@ export const endSession = createServerFn({ method: 'POST' })
       focus_seconds: number
       idle_seconds: number
       resumes_count: number
+      /** How long ago it ended, when it could not be saved at once. */
+      ended_ago_ms?: number
     }) => ({
       id: asUuid(input.id, 'session id'),
       focus_seconds: asNonNegativeInt(input.focus_seconds, 'focus_seconds'),
       idle_seconds: asNonNegativeInt(input.idle_seconds, 'idle_seconds'),
       resumes_count: asNonNegativeInt(input.resumes_count, 'resumes_count'),
+      ended_ago_ms: Math.min(MAX_COUNTER * 1000, Math.max(0, Number(input.ended_ago_ms) || 0)),
     }),
   )
   .middleware([requireSupabaseAuth])
@@ -86,7 +92,7 @@ export const endSession = createServerFn({ method: 'POST' })
     const { data: row, error } = await context.supabase
       .from('focus_sessions')
       .update({
-        ended_at: new Date().toISOString(),
+        ended_at: new Date(Date.now() - data.ended_ago_ms).toISOString(),
         focus_seconds: data.focus_seconds,
         idle_seconds: data.idle_seconds,
         resumes_count: data.resumes_count,
@@ -94,9 +100,9 @@ export const endSession = createServerFn({ method: 'POST' })
       .eq('id', data.id)
       .eq('user_id', context.user.id)
       .select('id')
-      .single()
+      .maybeSingle()
     if (error) throw new Error(error.message)
-    return row
+    return { id: data.id, missing: !row }
   })
 
 /** Last 1000 sessions within the last 60 days, newest first. */

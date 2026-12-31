@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useServerFn } from '@tanstack/react-start'
 import { useWork } from '@/lib/work-context'
+import { useSessionEngine } from '@/lib/session-engine'
 import { deleteSession, getRecentSessions } from '@/lib/sessions.functions'
 import {
   APP_LOCALE,
@@ -263,6 +264,8 @@ function SessionList({
   onDelete: (id: string) => void
   deletingId: string | null
 }) {
+  // The running session is ended from its timer, not deleted from here.
+  const runningId = useSessionEngine().active?.id
   const [confirmingId, setConfirmingId] = useState<string | null>(null)
 
   // Only the recent past is listed — older rows live on in the charts.
@@ -343,7 +346,7 @@ function SessionList({
                   : `${s.resumes_count} resume${s.resumes_count === 1 ? '' : 's'}`}
               </span>
               <span className="spacer" />
-              {!canDeleteSession(s, now) ? (
+              {s.id === runningId ? null : !canDeleteSession(s, now) ? (
                 <span
                   className="row-locked"
                   title={`Sessions can only be deleted within 24 hours of ending.`}
