@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useServerFn } from '@tanstack/react-start'
@@ -18,12 +18,11 @@ import {
   summarize,
 } from '@/lib/stats'
 import {
-  THEMES,
-  isUnlocked,
   computeMilestones,
   mergeMilestones,
   normalizeMilestones,
 } from '@/lib/rewards'
+import { Worlds } from '@/components/Worlds'
 import { WorkPill, WorkRecap } from '@/components/Work'
 import { GradeEmblem } from '@/components/GradeEmblem'
 
@@ -148,6 +147,7 @@ function SessionPage() {
     addEventListener('keydown', f)
     return () => removeEventListener('keydown', f)
   }, [plateau, bilan])
+  const fermerMondes = useCallback(() => setPlateau((p) => (p === 'monde' ? null : p)), [])
   const terminer = async () => {
     const b = { id: active?.id ?? null, focus: focusSeconds, idle: idleSeconds }
     setPlateau(null)
@@ -194,7 +194,7 @@ function SessionPage() {
             </div>
           ) : (
             <>
-              <button type="button" className="rond" aria-expanded={plateau === 'monde'} onClick={() => setPlateau(plateau === 'monde' ? null : 'monde')}>
+              <button type="button" className="rond" data-ouvre="mondes" aria-expanded={plateau === 'monde'} onClick={() => setPlateau(plateau === 'monde' ? null : 'monde')}>
                 <i className="verre" data-verre="34"><Glyphe d="M3 18.500 9 8.500l4 6 2.500-3.500 5.500 7.500zM16.500 6.500h.01" /></i>
                 World
               </button>
@@ -232,16 +232,7 @@ function SessionPage() {
       </div>
 
       {plateau === 'monde' && (
-        <div className="plateau verre" data-verre="54" role="group" aria-label="Choose a world">
-          {THEMES.map((t) => {
-            const libre = isUnlocked(t.condition, jalons)
-            return (
-              <button key={t.id} type="button" disabled={!libre} aria-pressed={theme === t.id} title={libre ? t.tagline : 'Locked, see Rewards'} onClick={() => choisir(t.id)}>
-                <img src={`/fg/mini/${t.id}.webp`} alt="" />{t.name}
-              </button>
-            )
-          })}
-        </div>
+        <Worlds theme={theme} milestones={jalons} onChoose={choisir} onClose={fermerMondes} />
       )}
 
       <p className="detector-note">
