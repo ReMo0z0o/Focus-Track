@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useServerFn } from '@tanstack/react-start'
 import { useWork } from '@/lib/work-context'
 import { useSessionEngine } from '@/lib/session-engine'
+import { forgetUnsaved } from '@/lib/unsaved'
 import { deleteSession, getRecentSessions } from '@/lib/sessions.functions'
 import {
   APP_LOCALE,
@@ -59,6 +60,7 @@ export function StatsView() {
     mutationFn: (id: string) => deleteSessionFn({ data: { id } }),
     onSuccess: (_, id) => {
       removeSession(id)
+      forgetUnsaved(id) // deleted on purpose: never write it back
       void queryClient.invalidateQueries({ queryKey: ['sessions'] })
       toast('Session deleted')
     },

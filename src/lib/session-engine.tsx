@@ -357,9 +357,9 @@ export function SessionEngineProvider({ children }: { children: ReactNode }) {
   /* ---------------- saving, now or later ---------------- */
 
   const save = useCallback(
-    async (one: Unsaved): Promise<'saved' | 'missing' | 'later'> => {
+    async (one: Unsaved): Promise<'saved' | 'later'> => {
       try {
-        const answer = await Promise.race([
+        await Promise.race([
           endSessionFn({
             data: {
               id: one.id,
@@ -367,6 +367,7 @@ export function SessionEngineProvider({ children }: { children: ReactNode }) {
               idle_seconds: one.idle_seconds,
               resumes_count: one.resumes_count,
               ended_ago_ms: Math.max(0, Date.now() - one.endedAt),
+              started_ago_ms: Math.max(0, Date.now() - one.startedAt),
             },
           }),
           new Promise<never>((_, reject) =>
@@ -374,7 +375,7 @@ export function SessionEngineProvider({ children }: { children: ReactNode }) {
           ),
         ])
         forgetUnsaved(one.id)
-        return answer.missing ? 'missing' : 'saved'
+        return 'saved'
       } catch {
         return 'later'
       }
@@ -438,6 +439,7 @@ export function SessionEngineProvider({ children }: { children: ReactNode }) {
           focus_seconds: Math.max(0, Math.floor(snapshot.focusMs / 1000)),
           idle_seconds: Math.max(0, Math.floor(snapshot.idleMs / 1000)),
           resumes_count: snapshot.resumes,
+          startedAt: snapshot.startedAt,
           endedAt: snapshot.lastTick,
         }
         keepUnsaved(ended)
@@ -578,6 +580,7 @@ export function SessionEngineProvider({ children }: { children: ReactNode }) {
       focus_seconds: Math.max(0, Math.floor(focusMsRef.current / 1000)),
       idle_seconds: Math.max(0, Math.floor(idleMsRef.current / 1000)),
       resumes_count: resumes,
+      startedAt: current.startedAt,
       endedAt: Date.now() - endedAgoMs,
     }
     // Written down first, so that nothing that happens next can lose it.
@@ -585,8 +588,6 @@ export function SessionEngineProvider({ children }: { children: ReactNode }) {
     const result = await save(ended)
     if (result === 'later') {
       toast('Session closed. It will be saved as soon as the connection is back.')
-    } else if (result === 'missing') {
-      toast('Session closed. It had been deleted from your stats, so nothing was saved.')
     } else {
       toast(`Session saved, ${fmtDuration(ended.focus_seconds)} of focus`, 'success')
     }

@@ -11,6 +11,7 @@ export interface Unsaved {
   focus_seconds: number
   idle_seconds: number
   resumes_count: number
+  startedAt: number
   /** When the session ended, on this computer's clock. */
   endedAt: number
 }

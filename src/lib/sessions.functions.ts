@@ -67,8 +67,8 @@ export const startSession = createServerFn({ method: 'POST' })
   })
 
 /**
- * Close a session with its final counters. `missing` when it was deleted in
- * the meantime: there is nothing left to save, and no reason to fail.
+ * Close a session with its final counters. If its row was deleted while it ran,
+ * it is written again: time worked is never thrown away.
  */
 export const endSession = createServerFn({ method: 'POST' })
   .validator(
@@ -79,30 +79,42 @@ export const endSession = createServerFn({ method: 'POST' })
       resumes_count: number
       /** How long ago it ended, when it could not be saved at once. */
       ended_ago_ms?: number
+      started_ago_ms?: number
     }) => ({
       id: asUuid(input.id, 'session id'),
       focus_seconds: asNonNegativeInt(input.focus_seconds, 'focus_seconds'),
       idle_seconds: asNonNegativeInt(input.idle_seconds, 'idle_seconds'),
       resumes_count: asNonNegativeInt(input.resumes_count, 'resumes_count'),
       ended_ago_ms: Math.min(MAX_COUNTER * 1000, Math.max(0, Number(input.ended_ago_ms) || 0)),
+      started_ago_ms: Math.min(MAX_COUNTER * 1000, Math.max(0, Number(input.started_ago_ms) || 0)),
     }),
   )
   .middleware([requireSupabaseAuth])
   .handler(async ({ data, context }) => {
+    const now = Date.now()
+    const final = {
+      ended_at: new Date(now - data.ended_ago_ms).toISOString(),
+      focus_seconds: data.focus_seconds,
+      idle_seconds: data.idle_seconds,
+      resumes_count: data.resumes_count,
+    }
     const { data: row, error } = await context.supabase
       .from('focus_sessions')
-      .update({
-        ended_at: new Date(Date.now() - data.ended_ago_ms).toISOString(),
-        focus_seconds: data.focus_seconds,
-        idle_seconds: data.idle_seconds,
-        resumes_count: data.resumes_count,
-      })
+      .update(final)
       .eq('id', data.id)
       .eq('user_id', context.user.id)
       .select('id')
       .maybeSingle()
     if (error) throw new Error(error.message)
-    return { id: data.id, missing: !row }
+    if (row) return row
+    const { error: insertError } = await context.supabase.from('focus_sessions').insert({
+      id: data.id,
+      user_id: context.user.id,
+      started_at: new Date(now - Math.max(data.started_ago_ms, data.ended_ago_ms)).toISOString(),
+      ...final,
+    })
+    if (insertError) throw new Error(insertError.message)
+    return { id: data.id }
   })
 
 /** Last 1000 sessions within the last 60 days, newest first. */
