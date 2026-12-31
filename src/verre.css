@@ -220,16 +220,12 @@ html[data-theme=eco]:not([data-page=home]) :is(.verre,.card,.modal,.tile-grid,.t
 html[data-theme=eco] :is(.timer-clock,.rond,.status-chip){text-shadow:none!important}
 html[data-theme=eco] .timer-clock .chf{-webkit-mask:none;mask:none}
 
-/* ---- pendentifs de grade : images fixes, une lueur douce derrière, plus forte à chaque grade ---- */
-.pendant{position:relative;width:min(76vw,300px);aspect-ratio:1;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;border-radius:32px;perspective:1100px}.pendant:active{cursor:grabbing}
-.pendant::before,.emblem-zone::before{content:"";position:absolute;inset:-4% -8% -8%;border-radius:50%;background:radial-gradient(closest-side,var(--lueur) 0%,transparent);opacity:var(--force);pointer-events:none}
-.pendant-tilt,.pendant-spin{position:absolute;inset:0;transform-style:preserve-3d}.pendant-spin{will-change:transform}
-.pendant img{position:absolute;inset:0;width:100%;height:100%;max-width:none;pointer-events:none;backface-visibility:hidden;-webkit-backface-visibility:hidden}.pendant .edge{backface-visibility:visible;-webkit-backface-visibility:visible}
-.pendant .fire{left:26.56%;top:30.47%;width:46.88%;height:58.59%;animation:pendant-fire 3.4s ease-in-out infinite alternate}.pendant .fire+.fire{animation-duration:4.7s;animation-delay:-2.9s}
-@keyframes pendant-fire{0%,12%{opacity:0}88%,to{opacity:1}}
-.pendant .shade{filter:brightness(0);opacity:0}
-.pendant.locked{filter:brightness(.62) saturate(.55)}.pendant.locked .fire,.pendant.still .fire{animation:none;opacity:0}.pendant.paused .fire{animation-play-state:paused}
+/* ---- pendentifs de grade : la vitrine de Rewards est une vidéo, le reste des images fixes ---- */
+.pendant{position:relative;width:min(80vw,340px);aspect-ratio:1;overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;border-radius:32px;background:#0c0d11 center/100% 100%}.pendant:active{cursor:grabbing}
+.pendant::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 1px .5px rgb(255 255 255/.22),inset 0 0 0 1px rgb(255 255 255/.06)}
+.pendant video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none}.pendant.ready video{opacity:1}
+.pendant.locked{filter:brightness(.6) saturate(.5)}
+.emblem-zone::before{content:"";position:absolute;inset:-4% -8% -8%;border-radius:50%;background:radial-gradient(closest-side,var(--lueur) 0%,transparent);opacity:var(--force);pointer-events:none}
 .pendant-hint{font-size:.9375rem;color:var(--text-muted)}
 .emblem-zone .embleme{position:relative}
-:is(.pendant,.grade-card).grade-0{--lueur:#8d99ad;--force:.1}:is(.pendant,.grade-card).grade-1{--lueur:#d0662c;--force:.2}:is(.pendant,.grade-card).grade-2{--lueur:#ff9440;--force:.24}:is(.pendant,.grade-card).grade-3{--lueur:#ffb13f;--force:.3}:is(.pendant,.grade-card).grade-4{--lueur:#27cfcb;--force:.32}:is(.pendant,.grade-card).grade-5{--lueur:#ff3a4e;--force:.36}
-@media(prefers-reduced-motion:reduce){.pendant .fire{animation:none;opacity:0}}
+.grade-card.grade-0{--lueur:#8d99ad;--force:.1}.grade-card.grade-1{--lueur:#d0662c;--force:.2}.grade-card.grade-2{--lueur:#ff9440;--force:.24}.grade-card.grade-3{--lueur:#ffb13f;--force:.3}.grade-card.grade-4{--lueur:#27cfcb;--force:.32}.grade-card.grade-5{--lueur:#ff3a4e;--force:.36}

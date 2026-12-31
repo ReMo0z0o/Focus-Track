@@ -2412,7 +2412,7 @@ input, select {
 
 .showcase-card {
   display: grid;
-  grid-template-columns: minmax(240px, 300px) 1fr;
+  grid-template-columns: minmax(240px, 340px) 1fr;
   gap: 2rem;
   align-items: center;
 }

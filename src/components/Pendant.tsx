@@ -1,134 +1,90 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { GRADE_NAMES } from '@/lib/stats'
 
 /**
- * The large pendant of the Rewards page: two photographs and a rounded edge
- * between them. It turns on its own, and by hand with a drag or the arrow keys.
- *
- * Nothing is drawn while it turns. The browser only moves pictures it already
- * has, away from the page's own work, so it stays sharp and smooth on any computer.
+ * The large pendant of the Rewards page: a sculpted 3D object, filmed in advance
+ * over one full turn. The browser only plays a small video, which any computer
+ * does without effort. A drag or the arrow keys move through that same turn.
  */
 
-const SIZE = 300
-const THICKNESS = SIZE * 0.07
-const EDGE_LAYERS = 20
-/** The sides are a little smaller than the middle of the edge, which rounds it. */
-const SIDE_SCALE = 0.955
+const DRAG_TURNS_PER_PX = 1 / 620
+const KEY_TURN = 1 / 18
+/** How long to leave the pendant where it was put before it turns again. */
+const REST_MS = 1400
+const FLICK_DECAY_MS = 380
 
-const TURN_MS = 16000
-const DEG_PER_MS = 360 / TURN_MS
-const DRAG_DEG_PER_PX = 0.55
-const REST_TILT = -5
-const MAX_TILT = 45
-/** Turns already behind at the start, so that dragging back never reaches zero. */
-const HEAD_START = 1000 * TURN_MS
-const START_DEG = -24
-
-const EDGE = Array.from({ length: EDGE_LAYERS }, (_, i) => {
-  const at = (i / (EDGE_LAYERS - 1)) * 2 - 1 // -1 back, 1 front
-  const round = Math.sqrt(1 - at * at * 0.96)
-  return {
-    tone: round > 0.85 ? 2 : round > 0.5 ? 1 : 0,
-    transform: `translateZ(${(at * THICKNESS * 0.49).toFixed(2)}px) scale(${(SIDE_SCALE + (1 - SIDE_SCALE) * round).toFixed(4)})`,
-  }
-})
-
-const side = (deg: number, lift = 0) =>
-  `rotateY(${deg}deg) translateZ(${THICKNESS / 2 + lift}px) scale(${SIDE_SCALE})`
-
-/** Darker as a side turns away from the light, for each quarter of a turn. */
-const SHADE = [0, 0.34, 0.62, 0.62, 0.62, 0.62, 0.62, 0.2, 0]
+const wrap = (turn: number) => ((turn % 1) + 1) % 1
 
 export function Pendant({ level, locked = false }: { level: number; locked?: boolean }) {
   const root = useRef<HTMLDivElement>(null)
-  const tilt = useRef<HTMLDivElement>(null)
-  const spin = useRef<HTMLDivElement>(null)
+  const video = useRef<HTMLVideoElement>(null)
+  const [ready, setReady] = useState(false)
   const name = GRADE_NAMES[level]
 
   useEffect(() => {
     const el = root.current
-    if (!el || !tilt.current || !spin.current) return
+    const film = video.current
+    if (!el || !film) return
+    setReady(false)
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
-    const still = () => calm || document.documentElement.dataset.theme === 'eco'
+    const turnsAlone = () =>
+      !calm &&
+      document.documentElement.dataset.theme !== 'eco' &&
+      document.hasFocus() &&
+      !document.hidden
 
-    const timing = { duration: TURN_MS, iterations: Infinity }
-    const shades = el.querySelectorAll('.shade')
-    const turns = [
-      spin.current.animate([{ transform: 'rotateY(0deg)' }, { transform: 'rotateY(360deg)' }], timing),
-      ...Array.from(shades, (s, i) => {
-        const steps = i === 0 ? SHADE : [...SHADE.slice(4, 8), ...SHADE.slice(0, 5)]
-        return s.animate(steps.map((opacity) => ({ opacity })), timing)
-      }),
-    ]
-    let deg = START_DEG
-    let rx = REST_TILT
-    let speed = 0
-    let raf = 0
     let held = false
+    let turn = 0
+    let speed = 0
     let lastX = 0
-    let lastY = 0
     let lastT = 0
+    let raf = 0
+    let rest: ReturnType<typeof setTimeout> | undefined
 
+    /** Show the picture for the current turn, one request at a time so a fast drag never queues up. */
     const show = () => {
-      for (const t of turns) t.currentTime = HEAD_START + deg / DEG_PER_MS
-      tilt.current!.style.transform = `rotateX(${rx.toFixed(2)}deg)`
+      if (film.seeking || !film.duration) return
+      const at = wrap(turn) * (film.duration - 0.05)
+      if (Math.abs(film.currentTime - at) > 0.01) film.currentTime = at
     }
-    const hold = () => {
+    const play = () => {
+      if (!held && turnsAlone()) void film.play().catch(() => {})
+      else film.pause()
+    }
+    const take = () => {
+      clearTimeout(rest)
       cancelAnimationFrame(raf)
-      raf = 0
-      for (const t of turns) t.pause()
-      deg = (Number(turns[0]!.currentTime) - HEAD_START) * DEG_PER_MS
+      if (!film.paused) turn = film.currentTime / (film.duration || 1)
+      film.pause()
     }
-    /** Let go: ease from the flick back to the steady turn, then hand over to the browser. */
-    const release = () => {
-      const goal = still() ? 0 : DEG_PER_MS
+    const glide = () => {
       let last = performance.now()
       const step = (now: number) => {
         const dt = Math.min(50, now - last)
         last = now
-        const ease = 1 - Math.exp(-dt / 420)
-        speed += (goal - speed) * ease
-        rx += (REST_TILT - rx) * ease
-        deg += speed * dt
+        turn += speed * dt
+        speed *= Math.exp(-dt / FLICK_DECAY_MS)
         show()
-        if (Math.abs(speed - goal) > 0.0008 || Math.abs(rx - REST_TILT) > 0.1) {
-          raf = requestAnimationFrame(step)
-          return
-        }
-        raf = 0
-        if (goal) for (const t of turns) t.play()
+        if (Math.abs(speed) > 0.00001) raf = requestAnimationFrame(step)
+        else rest = setTimeout(play, REST_MS)
       }
       raf = requestAnimationFrame(step)
-    }
-    const setAwake = () => {
-      const awake = document.hasFocus() && !document.hidden
-      el.classList.toggle('paused', !awake)
-      el.classList.toggle('still', still())
-      if (held) return
-      hold()
-      if (awake) {
-        speed = still() ? 0 : DEG_PER_MS
-        release()
-      }
     }
 
     const down = (e: PointerEvent) => {
       el.setPointerCapture(e.pointerId)
-      hold()
+      take()
       held = true
       speed = 0
       lastX = e.clientX
-      lastY = e.clientY
       lastT = e.timeStamp
     }
     const move = (e: PointerEvent) => {
       if (!held) return
-      const dx = (e.clientX - lastX) * DRAG_DEG_PER_PX
-      speed = Math.max(-0.6, Math.min(0.6, dx / Math.max(8, e.timeStamp - lastT)))
-      deg += dx
-      rx = Math.max(-MAX_TILT, Math.min(MAX_TILT, rx - (e.clientY - lastY) * 0.4))
+      const by = (e.clientX - lastX) * DRAG_TURNS_PER_PX
+      turn += by
+      speed = Math.max(-0.0016, Math.min(0.0016, by / Math.max(8, e.timeStamp - lastT)))
       lastX = e.clientX
-      lastY = e.clientY
       lastT = e.timeStamp
       show()
     }
@@ -136,78 +92,79 @@ export function Pendant({ level, locked = false }: { level: number; locked?: boo
       if (!held) return
       held = false
       if (e.timeStamp - lastT > 100) speed = 0 // held still before letting go
-      release()
+      glide()
     }
     const key = (e: KeyboardEvent) => {
-      const by = { ArrowLeft: -20, ArrowRight: 20 }[e.key]
+      const by = { ArrowLeft: -KEY_TURN, ArrowRight: KEY_TURN }[e.key]
       if (!by) return
       e.preventDefault()
-      hold()
+      take()
+      turn += by
       speed = 0
-      deg += by
       show()
-      release()
+      glide()
+    }
+    const seeked = () => {
+      if (film.paused && film.duration) show()
+    }
+    const loaded = () => {
+      setReady(true)
+      play()
     }
 
-    for (const t of turns) t.pause()
-    show()
-    setAwake()
+    // The whole film first: a drag can then jump anywhere in it at once.
+    const kind = film.canPlayType('video/mp4; codecs="avc1.64001f"') ? 'mp4' : 'webm'
+    const request = new AbortController()
+    let url = ''
+    void fetch(`/fg/pendant/${level}.${kind}`, { signal: request.signal })
+      .then((answer) => (answer.ok ? answer.blob() : Promise.reject(new Error(`${answer.status}`))))
+      .then((blob) => {
+        url = URL.createObjectURL(blob)
+        film.src = url
+      })
+      .catch(() => {}) // the still picture stays
+
+    film.addEventListener('loadeddata', loaded)
+    film.addEventListener('seeked', seeked)
     el.addEventListener('pointerdown', down)
     el.addEventListener('pointermove', move)
     el.addEventListener('pointerup', up)
     el.addEventListener('pointercancel', up)
     el.addEventListener('keydown', key)
-    window.addEventListener('focus', setAwake)
-    window.addEventListener('blur', setAwake)
-    document.addEventListener('visibilitychange', setAwake)
-    const themes = new MutationObserver(setAwake)
+    window.addEventListener('focus', play)
+    window.addEventListener('blur', play)
+    document.addEventListener('visibilitychange', play)
+    const themes = new MutationObserver(play)
     themes.observe(document.documentElement, { attributeFilter: ['data-theme'] })
     return () => {
+      request.abort()
+      if (url) URL.revokeObjectURL(url)
+      clearTimeout(rest)
       cancelAnimationFrame(raf)
-      for (const t of turns) t.cancel()
       themes.disconnect()
+      film.removeEventListener('loadeddata', loaded)
+      film.removeEventListener('seeked', seeked)
       el.removeEventListener('pointerdown', down)
       el.removeEventListener('pointermove', move)
       el.removeEventListener('pointerup', up)
       el.removeEventListener('pointercancel', up)
       el.removeEventListener('keydown', key)
-      window.removeEventListener('focus', setAwake)
-      window.removeEventListener('blur', setAwake)
-      document.removeEventListener('visibilitychange', setAwake)
+      window.removeEventListener('focus', play)
+      window.removeEventListener('blur', play)
+      document.removeEventListener('visibilitychange', play)
     }
-  }, [])
+  }, [level])
 
-  const src = (part: string) => `/fg/pendant/${level}${part}.webp`
   return (
     <div
       ref={root}
-      className={`pendant grade-${level}${locked ? ' locked' : ''}`}
+      className={`pendant${locked ? ' locked' : ''}${ready ? ' ready' : ''}`}
+      style={{ backgroundImage: `url(/fg/pendant/${level}.webp)` }}
       role="img"
       tabIndex={0}
       aria-label={`${name} pendant, drag or use the arrow keys to turn it`}
     >
-      <div ref={tilt} className="pendant-tilt">
-        <div ref={spin} className="pendant-spin">
-          {EDGE.map(({ tone, transform }, i) => (
-            <img key={i} className="edge" src={src(`-edge${tone}`)} alt="" style={{ transform }} draggable={false} />
-          ))}
-          <img src={src('')} alt="" style={{ transform: side(0) }} draggable={false} />
-          {level > 0 &&
-            [0, 1].map((k) => (
-              <img
-                key={k}
-                className="fire"
-                src={src(`-fire${k}`)}
-                alt=""
-                style={{ transform: side(0, 0.4 + k * 0.4), transformOrigin: '50% 33.36%' }}
-                draggable={false}
-              />
-            ))}
-          <img className="shade" src={src('')} alt="" style={{ transform: side(0, 1.4) }} draggable={false} />
-          <img src={src('-back')} alt="" style={{ transform: side(180) }} draggable={false} />
-          <img className="shade" src={src('-back')} alt="" style={{ transform: side(180, 1) }} draggable={false} />
-        </div>
-      </div>
+      <video key={level} ref={video} muted loop playsInline preload="auto" />
     </div>
   )
 }
