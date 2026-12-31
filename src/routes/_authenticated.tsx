@@ -26,6 +26,7 @@ import {
 } from '@/lib/rewards'
 import { applyTheme } from '@/lib/theme'
 import { fmtClock } from '@/lib/stats'
+import { ActivityBeacon } from '@/components/ActivityBeacon'
 import { WorkPicker } from '@/components/Work'
 import { WorkProvider } from '@/lib/work-context'
 import { keepWanted } from '@/lib/supcourses'
@@ -61,6 +62,7 @@ function AuthenticatedLayout() {
     <SessionEngineProvider>
       <WorkProvider>
         <AppShell />
+        <ActivityBeacon />
       </WorkProvider>
     </SessionEngineProvider>
   )

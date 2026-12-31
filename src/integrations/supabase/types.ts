@@ -75,6 +75,30 @@ export interface Database {
         }
         Relationships: []
       }
+      activity: {
+        Row: {
+          user_id: string
+          state: string
+          since: string
+          seen_at: string
+          shared: boolean
+        }
+        Insert: {
+          user_id: string
+          state?: string
+          since?: string
+          seen_at?: string
+          shared?: boolean
+        }
+        Update: {
+          user_id?: string
+          state?: string
+          since?: string
+          seen_at?: string
+          shared?: boolean
+        }
+        Relationships: []
+      }
       focus_sessions: {
         Row: {
           id: string

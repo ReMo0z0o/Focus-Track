@@ -240,3 +240,10 @@ html[data-theme=eco] .timer-clock .chf{-webkit-mask:none;mask:none}
 .fire-1{--feu:#b8501c;--vif:.3;--tempo:6s}.fire-2{--feu:#b8682a;--vif:.4;--tempo:5.4s}.fire-3{--feu:#cc8a30;--vif:.72;--tempo:4.8s}.fire-4{--feu:#38b0ac;--vif:.7;--tempo:4.3s}.fire-5{--feu:#ff7a62;--vif:1;--tempo:3.8s}
 .pendant.locked .fire-light,html[data-theme=eco] .fire-light{display:none}
 @media(prefers-reduced-motion:reduce){.fire-light{display:none}}
+
+/* ---- amis : qui est en séance, et l'aperçu de son propre profil ---- */
+.tete{position:relative;display:block;line-height:0}.voyant{display:block;width:16px;height:16px;border-radius:50%;border:3px solid #15161c;box-sizing:content-box;margin:-3px}.tete .voyant{position:absolute;right:-1px;bottom:-1px;margin:0;width:13px;height:13px}
+.voyant.focus{background:#4ade80}.voyant.pause{background:#8fa8ff}
+.qui small.etat,.carte-ami .etat{color:#8ff0b4}.qui small.etat.pause,.carte-ami .etat.pause{color:#b7c6ff}.qui small.etat{margin-top:2px;white-space:nowrap}
+.carte-ami .etat{display:flex;align-items:center;gap:9px;margin-top:6px;font-weight:500}.carte-ami .etat .voyant{width:10px;height:10px;border:0;margin:0;flex:none}
+.apercu{margin-bottom:18px}.apercu .card-title{margin-bottom:4px}.apercu>p{color:var(--text-muted)}.apercu .toggle-row{margin-top:18px;padding-top:18px;box-shadow:inset 0 1px rgb(255 255 255/.12)}.apercu .switch{flex:none}

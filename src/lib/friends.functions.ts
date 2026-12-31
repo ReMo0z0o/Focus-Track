@@ -308,6 +308,8 @@ export const getFriendStats = createServerFn({ method: 'GET' })
           .from('focus_sessions')
           .select('*')
           .eq('user_id', data.userId)
+          // A running session is told by live activity only, which its owner can hide.
+          .not('ended_at', 'is', null)
           .gte(
             'started_at',
             new Date(Date.now() - 60 * 24 * 60 * 60 * 1000).toISOString(),

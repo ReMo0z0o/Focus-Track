@@ -15,6 +15,10 @@ import type {
   FriendsOverview,
   FriendshipEntry,
 } from '@/lib/friends.functions'
+import { getActivity, shareActivity } from '@/lib/activity.functions'
+import type { Activity } from '@/lib/activity.functions'
+import { liveLabel } from '@/lib/activity'
+import type { Live } from '@/lib/activity'
 import { getProfile, getRecentSessions } from '@/lib/sessions.functions'
 import { computeMilestones, mergeMilestones, normalizeMilestones } from '@/lib/rewards'
 import {
@@ -31,6 +35,7 @@ import {
   summarize,
   tierMaterial,
 } from '@/lib/stats'
+import type { SessionRow } from '@/lib/stats'
 import { BADGES, BadgeMedal } from '@/components/BadgeMedal'
 import type { BadgeKind } from '@/components/BadgeMedal'
 import { GradeEmblem } from '@/components/GradeEmblem'
@@ -160,6 +165,9 @@ function Classement({ friends, outgoing, onRemove, removing }: { friends: Friend
   const moi = useQuery({ queryKey: ['profile'], queryFn: () => getProfileFn() }).data
   const miennes = useQuery({ queryKey: ['sessions'], queryFn: () => getRecentSessionsFn() }).data ?? []
   const stats = useQueries({ queries: friends.map((f) => ({ queryKey: ['friend-stats', f.user.id], queryFn: () => getFriendStatsFn({ data: { userId: f.user.id } }), staleTime: 60_000 })) })
+  const getActivityFn = useServerFn(getActivity)
+  const activity = useQuery({ queryKey: ['activity'], queryFn: () => getActivityFn(), staleTime: 25_000, refetchInterval: 30_000 }).data
+  const liveOf = (id: string) => (id === 'moi' ? activity?.mine : activity?.friends[id]) ?? null
   const [choisi, setChoisi] = useState<string | null>(null)
   const panneau = useRef<HTMLDivElement>(null)
 
@@ -168,7 +176,8 @@ function Classement({ friends, outgoing, onRemove, removing }: { friends: Friend
     ...friends.map((f, i) => ({ id: f.user.id, nom: f.user.username, avatar: f.user.avatar, grade: normalizeMilestones(f.user.milestones).grade, focus: semaineDe(stats[i]?.data?.sessions ?? []) })),
   ].sort((a, b) => b.focus - a.focus)
   const max = Math.max(1, ...lignes.map((l) => l.focus))
-  const ouvert = friends.find((f) => f.user.id === choisi) ?? friends[0]
+  const ouvert = choisi === 'moi' ? undefined : (friends.find((f) => f.user.id === choisi) ?? friends[0])
+  const montre = ouvert?.user.id ?? 'moi'
 
   return (
     <div className="duel">
@@ -176,13 +185,15 @@ function Classement({ friends, outgoing, onRemove, removing }: { friends: Friend
         <h2 className="card-title">Focus this week</h2>
         <ol className="rangs">
           {lignes.map((l, i) => {
+            const live = liveOf(l.id)
             const contenu = (
               <>
                 <span className="rang">{i + 1}</span>
-                <Avatar id={l.avatar} size={54} />
+                <span className="tete"><Avatar id={l.avatar} size={54} />{live && <i className={`voyant ${live.state}`} />}</span>
                 <span className="qui">
                   <b>{l.id === 'moi' ? 'You' : `@${l.nom}`}</b>
                   <small><GradeEmblem level={l.grade} width={24} />{GRADE_NAMES[l.grade]}</small>
+                  {live && <small className={`etat ${live.state}`}>{liveLabel(live, Date.now())}</small>}
                 </span>
                 <span className="heures">{fmtDuration(l.focus)}</span>
                 <span className="piste"><i style={{ width: `${(l.focus / max) * 100}%` }} /></span>
@@ -190,9 +201,7 @@ function Classement({ friends, outgoing, onRemove, removing }: { friends: Friend
             )
             return (
               <li key={l.id}>
-                {l.id === 'moi' ? <div className="rg moi">{contenu}</div> : (
-                  <button type="button" className="rg" aria-pressed={ouvert?.user.id === l.id} onClick={() => { setChoisi(l.id); if (innerWidth < 1000) requestAnimationFrame(() => panneau.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })) }}>{contenu}</button>
-                )}
+                <button type="button" className={`rg${l.id === 'moi' ? ' moi' : ''}`} aria-pressed={montre === l.id} onClick={() => { setChoisi(l.id); if (innerWidth < 1000) requestAnimationFrame(() => panneau.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })) }}>{contenu}</button>
               </li>
             )
           })}
@@ -207,7 +216,18 @@ function Classement({ friends, outgoing, onRemove, removing }: { friends: Friend
           </div>
         )}
       </section>
-      <div ref={panneau} className="fiche">{ouvert && <FriendStatsPanel key={ouvert.user.id} user={ouvert.user} depuis={ouvert.since} onRemove={() => { setChoisi(null); onRemove(ouvert.friendshipId) }} removing={removing} />}</div>
+      <div ref={panneau} className="fiche">
+        {ouvert ? (
+          <FriendStatsPanel key={ouvert.user.id} user={ouvert.user} depuis={ouvert.since} live={liveOf(ouvert.user.id)} onRemove={() => { setChoisi(null); onRemove(ouvert.friendshipId) }} removing={removing} />
+        ) : (
+          moi && (
+            <>
+              <OwnPreviewNote activity={activity} />
+              <Fiche user={{ username: moi.username ?? 'you', avatar: moi.avatar ?? 'spark', milestones: moi.milestones }} sessions={miennes.filter((s) => s.ended_at !== null)} live={activity?.shared ? liveOf('moi') : null} />
+            </>
+          )
+        )}
+      </div>
     </div>
   )
 }
@@ -323,8 +343,32 @@ function AddFriendCard({
   )
 }
 
-function FriendStatsPanel({ user, depuis, onRemove, removing }: { user: FriendProfile; depuis?: string; onRemove: () => void; removing: boolean }) {
-  const [sur, setSur] = useState(false)
+/** Above your own card: whose eyes this is through, and the switch for live activity. */
+function OwnPreviewNote({ activity }: { activity: Activity | undefined }) {
+  const toast = useToast().toast
+  const queryClient = useQueryClient()
+  const shareActivityFn = useServerFn(shareActivity)
+  const share = useMutation({
+    mutationFn: (shared: boolean) => shareActivityFn({ data: { shared } }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['activity'] }),
+    onError: () => toast('Could not change it, try again.', 'error'),
+  })
+  const on = share.isPending ? share.variables : (activity?.shared ?? true)
+  return (
+    <section className="card apercu" aria-label="What friends see">
+      <h2 className="card-title">This is what your friends see</h2>
+      <p>Only the people you accepted. What you are working on stays with you.</p>
+      {activity?.available && (
+        <div className="toggle-row">
+          <div className="toggle-text"><div className="t-label">Show when I am focusing or paused</div><div className="t-sub">{on ? 'Friends see it live, while a session runs.' : 'Hidden. Friends only see your finished sessions.'}</div></div>
+          <label className="switch"><input type="checkbox" checked={on} disabled={share.isPending} onChange={(e) => share.mutate(e.target.checked)} aria-label="Show when I am focusing or paused" /><span className="track-el" /><span className="thumb" /></label>
+        </div>
+      )}
+    </section>
+  )
+}
+
+function FriendStatsPanel({ user, depuis, live, onRemove, removing }: { user: FriendProfile; depuis?: string; live: Live | null; onRemove: () => void; removing: boolean }) {
   const getFriendStatsFn = useServerFn(getFriendStats)
   const statsQuery = useQuery({
     queryKey: ['friend-stats', user.id],
@@ -349,7 +393,13 @@ function FriendStatsPanel({ user, depuis, onRemove, removing }: { user: FriendPr
   }
 
   const { profile, sessions } = statsQuery.data
-  const milestones = normalizeMilestones(profile.milestones)
+  return <Fiche user={{ ...user, milestones: profile.milestones }} sessions={sessions} depuis={depuis} live={live} onRemove={onRemove} removing={removing} />
+}
+
+/** A person's card. The same one for a friend and for the preview of your own. */
+function Fiche({ user, sessions, depuis, live, onRemove, removing }: { user: { username: string; avatar: string; milestones: unknown }; sessions: SessionRow[]; depuis?: string; live: Live | null; onRemove?: () => void; removing?: boolean }) {
+  const [sur, setSur] = useState(false)
+  const milestones = normalizeMilestones(user.milestones)
   // Best tier ever reached per badge — friends see milestones, not today's form.
   const badgeTiers: Record<BadgeKind, number> = {
     attention: milestones.concTier,
@@ -384,7 +434,7 @@ function FriendStatsPanel({ user, depuis, onRemove, removing }: { user: FriendPr
     <section className="card" aria-label={`@${user.username}`}>
       <div className="carte-ami">
         <Avatar id={user.avatar} size={92} />
-        <div><h2>@{user.username}</h2><p>{GRADE_NAMES[milestones.grade]}{depuis && `, friends since ${new Date(depuis).toLocaleDateString(APP_LOCALE, { month: 'short', day: 'numeric' })}`}</p></div>
+        <div><h2>@{user.username}</h2><p>{GRADE_NAMES[milestones.grade]}{depuis && `, friends since ${new Date(depuis).toLocaleDateString(APP_LOCALE, { month: 'short', day: 'numeric' })}`}</p>{live && <p className={`etat ${live.state}`}><i className={`voyant ${live.state}`} />{liveLabel(live, Date.now())}</p>}</div>
         <GradeEmblem level={milestones.grade} width={112} />
       </div>
       <dl className="chiffres">{chiffres.map(([t, v, d]) => <div key={t}><dt>{t}</dt><dd>{v}</dd><small>{d}</small></div>)}</dl>
@@ -394,9 +444,9 @@ function FriendStatsPanel({ user, depuis, onRemove, removing }: { user: FriendPr
       <div className="medailles">
         {BADGES.map((badge) => { const tier = badgeTiers[badge.kind]; return <div key={badge.kind} className={`tier-c${tier}`}><BadgeMedal kind={badge.kind} tier={tier} small /><b>{badge.name}</b><small>{tierMaterial(tier)}</small></div> })}
       </div>
-      <div className="retrait">
+      {onRemove && <div className="retrait">
         {sur ? <><span>Remove @{user.username}?</span><button type="button" className="btn btn-ghost btn-sm" autoFocus onClick={() => setSur(false)}>Keep</button><button type="button" className="btn btn-danger btn-sm" disabled={removing} onClick={onRemove}>Remove</button></> : <button type="button" className="lien" onClick={() => setSur(true)}>Remove friend</button>}
-      </div>
+      </div>}
     </section>
   )
 }
