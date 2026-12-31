@@ -29,7 +29,7 @@ const PREVIEW_DEADLINE_LABEL = new Date(PREVIEW_UNTIL).toLocaleTimeString(
   APP_LOCALE,
   { hour: '2-digit', minute: '2-digit' },
 )
-import { Emblem3D } from '@/components/Emblem3D'
+import { Pendant } from '@/components/Pendant'
 import { Avatar } from '@/components/avatars'
 import { useToast } from '@/components/Toaster'
 
@@ -114,29 +114,27 @@ function RewardsPage() {
     <div>
       <h1 className="page-title">Rewards</h1>
       <p className="page-sub">
-        Focus earns more than stats, unlock themes, avatars and emblems as you
+        Focus earns more than stats, unlock themes, avatars and pendants as you
         climb the grades.
       </p>
 
-      {/* ---------------- 3D emblem showcase ---------------- */}
-      <section className="card showcase-card" aria-label="Grade emblems in 3D">
+      {/* ---------------- grade pendants ---------------- */}
+      <section className="card showcase-card" aria-label="Grade pendants">
         <div className="showcase-viewer">
-          <Emblem3D level={shownGrade} locked={!gradeUnlocked} />
-          <span className="drag-hint">
-            <DragIcon /> drag to rotate, flip it over
-          </span>
+          <Pendant level={shownGrade} locked={!gradeUnlocked} />
+          <span className="pendant-hint">Drag to turn it</span>
         </div>
         <div className="showcase-info">
-          <h2 className="card-title">Grade emblems</h2>
+          <h2 className="card-title">Grade pendants</h2>
           <div className={`showcase-name grade-${shownGrade}`}>
             {GRADE_NAMES[shownGrade]}
           </div>
           <p className="showcase-status">
             {gradeUnlocked ? (
               shownGrade === milestones.grade ? (
-                <>Your current emblem, earned and on display.</>
+                <>Your current pendant, earned and on display.</>
               ) : (
-                <>Earned on your way up. It still spins for you.</>
+                <>Earned on your way up. It stays yours.</>
               )
             ) : (
               <>
@@ -154,7 +152,7 @@ function RewardsPage() {
               </>
             )}
           </p>
-          <div className="grade-picker" role="group" aria-label="Preview a grade emblem">
+          <div className="grade-picker" role="group" aria-label="Preview a grade pendant">
             {GRADE_NAMES.map((name, i) => (
               <button
                 key={name}
@@ -339,14 +337,6 @@ function SparkleIcon() {
   return (
     <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
       <path d="M12 2l2.2 6.2L20 10l-5.8 1.8L12 18l-2.2-6.2L4 10l5.8-1.8L12 2z" />
-    </svg>
-  )
-}
-
-function DragIcon() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3" />
     </svg>
   )
 }

@@ -153,13 +153,13 @@ html[data-calme] :is(.piece,.commandes){opacity:0;transform:translateY(16px)}
 .onde{display:flex;align-items:center;gap:2px;height:48px;margin-bottom:14px}.onde i{flex:1;border-radius:2px;background:rgb(255 255 255/.5);min-width:1px}.ondes [aria-checked=true] .onde i{background:var(--accent)}.joue .onde i{animation:bat .42s var(--doux)}@keyframes bat{40%{transform:scaleY(1.5);background:#fff}}.muet .ondes{opacity:.4}.ambiance{margin-top:24px;padding-top:20px;box-shadow:inset 0 1px rgb(255 255 255/.12)}
 .switch{width:64px;height:36px}.switch input{width:100%;height:100%}.switch .track-el{background:rgb(255 255 255/.16)!important;border:0!important;box-shadow:inset 0 1px 3px rgb(0 0 0/.35)}.switch input:checked~.track-el{background:var(--accent)!important}.switch .thumb{top:4px;left:4px;width:34px;height:28px;border-radius:14px;background:#fff!important;box-shadow:0 2px 8px rgb(0 0 0/.35);transition:transform .45s var(--ressort)}.switch input:checked~.thumb{transform:translateX(22px)}
 .sauver{position:fixed!important;z-index:44;left:50%;bottom:22px;transform:translate(-50%,140px);border-radius:38px;padding:8px 8px 8px 26px;display:flex;align-items:center;gap:8px;white-space:nowrap;transition:transform .6s var(--ressort),visibility .6s;visibility:hidden;--teinte:rgb(14 16 22/.66)}.sauver.la{transform:translate(-50%,0);visibility:visible}.sauver span{margin-right:14px}
-.showcase-viewer{display:grid;place-items:center}.emblem3d{cursor:grab;filter:drop-shadow(0 24px 44px rgb(0 0 0/.55))}.emblem3d-shadow{display:none}.showcase-card{background:rgb(11 12 16/.5)!important}
+.showcase-viewer{display:grid;place-items:center}.showcase-card{background:rgb(11 12 16/.5)!important}
 .site-header .brand span{white-space:nowrap}
 
 @media(max-width:1000px){.poste{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}.commandes{grid-column:1/-1;grid-row:1}.piece:is(:first-child,:last-child){width:100%}.duel,.grille{grid-template-columns:minmax(0,1fr)}.ondes{grid-template-columns:repeat(3,minmax(0,1fr))}.plateau{bottom:auto;top:46%}.fiche{scroll-margin-top:84px}}
 @media(max-width:760px){.cadran{min-height:calc(100svh - 505px);justify-content:flex-end;padding-bottom:18px}.scene{gap:14px}.commandes{gap:18px;min-height:0;padding-bottom:12px}.piece{border-radius:28px;padding:18px 18px 20px;min-height:0}.poste{grid-template-columns:minmax(0,1fr);gap:12px}.rond i{width:64px;height:64px}.confirme{width:100%}.confirme .btn{flex:1;padding-inline:8px}.plateau{top:34%}
 .entete{flex-direction:column;align-items:stretch;gap:18px}.chercher{width:100%}.demande{grid-template-columns:auto minmax(0,1fr);border-radius:28px;padding:16px}.demande .btn{width:100%}.demande .btn-ghost{grid-column:1/2;padding-inline:16px}.demande p{font-size:1rem}.rg{grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;padding:12px 10px 14px}.rang{display:none}.piste{grid-column:2/-1}.heures{font-size:1.25rem}.carte-ami{grid-template-columns:auto minmax(0,1fr);gap:16px}.carte-ami .avatar{width:68px!important;height:68px!important}.carte-ami .embleme{display:none}.chiffres{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 0}.chiffres div:nth-child(odd){padding-left:0;box-shadow:none}
-.seuil{flex-direction:column;align-items:flex-start;gap:12px}.seuil output{font-size:4rem}.frise{flex-direction:column;gap:8px}.frise li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:0 14px;flex:none}.frise i{grid-row:1/3;height:100%;min-height:42px;margin:0;border-radius:10px!important}.ondes{grid-template-columns:repeat(2,minmax(0,1fr))}.sauver{bottom:96px;width:calc(100% - 24px);padding-left:18px}.sauver span{margin-right:auto;white-space:normal;line-height:1.2;font-size:.9375rem}.sauver .btn{padding-inline:18px}.grille{margin-bottom:150px}.emblem3d{width:230px!important;height:230px!important}.emblem3d canvas{width:322px!important;height:322px!important;margin:-46px!important}}
+.seuil{flex-direction:column;align-items:flex-start;gap:12px}.seuil output{font-size:4rem}.frise{flex-direction:column;gap:8px}.frise li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:0 14px;flex:none}.frise i{grid-row:1/3;height:100%;min-height:42px;margin:0;border-radius:10px!important}.ondes{grid-template-columns:repeat(2,minmax(0,1fr))}.sauver{bottom:96px;width:calc(100% - 24px);padding-left:18px}.sauver span{margin-right:auto;white-space:normal;line-height:1.2;font-size:.9375rem}.sauver .btn{padding-inline:18px}.grille{margin-bottom:150px}}
 @media(max-height:780px) and (min-width:1001px){.piece{min-height:0;padding-block:14px 16px}.barres{height:58px}.rond.principal i{width:116px;height:116px}.tour{width:112px;height:112px}.rond.principal em{width:84px;height:84px}.commandes{min-height:0}.timer-clock{font-size:min(29vh,19vw)}}
 
 .cadran{padding-bottom:44px}.veille .seg-control{margin-top:26px}
@@ -170,13 +170,11 @@ body:has(.bilan) .toast-stack{display:none}
 .avatar-card,.theme-meta{display:flex;flex-direction:column}.avatar-card{align-items:center;padding:24px 14px 16px}.avatar-card .avatar{width:96px!important;height:96px!important}.avatar-name{margin-top:18px;font-size:1.0625rem}.avatar-tagline{font-size:.9375rem;color:var(--text-muted);margin-bottom:14px}.avatar-card .reward-unlock,.theme-meta .reward-unlock{margin-top:auto}.theme-tagline{margin-bottom:14px}.theme-card{display:flex;flex-direction:column}.theme-meta{flex:1}
 :is(.avatar-card,.theme-card) .btn-primary{background:rgb(255 255 255/.12)!important;color:var(--text)!important;box-shadow:inset 0 1px .5px rgb(255 255 255/.32)!important}:is(.avatar-card,.theme-card) .btn-primary:hover{background:rgb(255 255 255/.22)!important}.theme-card .btn{width:100%}
 
-.emblem3d{touch-action:none}
 
-.embleme{position:relative;display:inline-block;flex:none}.embleme canvas{position:absolute;left:-31%;top:-31%;width:162%;height:162%;max-width:none;pointer-events:none;background:center/61.7% no-repeat}.grade-badge,.qui small,.carte-ami{overflow:visible}.bilan .embleme{display:block;filter:none}.carte-ami .embleme{filter:none}
-.emblem-zone{perspective:none}.emblem-zone>*:not(.ember){animation:none!important;transform:none!important}.emblem-zone .embleme{margin:8px auto}
+.embleme{position:relative;display:inline-block;flex:none}.embleme img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 .06em .12em rgb(0 0 0/.5))}.grade-badge,.qui small,.carte-ami{overflow:visible}.bilan .embleme{display:block;filter:none}.carte-ami .embleme{filter:none}
+.emblem-zone .embleme{margin:8px auto}
 /* grades : l'image fixe reste tant que l'emblème animé n'a pas été vu à l'écran. Un grade à gagner se montre en entier. */
 canvas[data-vivant]{background-image:none!important}
-.emblem3d.locked{filter:drop-shadow(0 24px 44px rgb(0 0 0/.55));opacity:1}
 /* avant le décor animé, ou s'il ne charge pas */
 #ciel{background:var(--bg) center/cover}
 [data-theme=abyss] #ciel{background-image:url(/fg/abyss.webp)}
@@ -189,15 +187,6 @@ canvas[data-vivant]{background-image:none!important}
 [data-theme=space] #ciel{background-image:url(/fg/space.webp)}
 [data-theme=storm] #ciel{background-image:url(/fg/storm.webp)}
 [data-theme=street] #ciel{background-image:url(/fg/street.webp)}
-/* emblèmes filmés, quand le navigateur n'a pas de 3D */
-.embleme img{position:absolute;left:-20%;top:-20%;width:140%;height:140%;max-width:none;pointer-events:none}
-.emblem-drawn{position:relative}.emblem-drawn img,.emblem-drawn>div{position:absolute;inset:0;width:100%;height:100%;max-width:none;pointer-events:none;user-select:none}.emblem-drawn>div{background-size:1000% 600%;visibility:hidden}
-/* leur lueur est en CSS, plus douce que dans une image, et plus forte à chaque grade */
-.emblem-drawn::before,.embleme:has(img)::before{content:"";position:absolute;inset:-8%;border-radius:50%;background:radial-gradient(closest-side,var(--lueur,#ffb24a) 30%,transparent);opacity:var(--force,.2);animation:lueur-grade 3.2s ease-in-out infinite;pointer-events:none}
-@keyframes lueur-grade{50%{opacity:calc(var(--force,.2)*1.45)}}
-:is(.emblem3d,.grade-card).grade-0{--lueur:#a07a5c;--force:.05}:is(.emblem3d,.grade-card).grade-1{--lueur:#d98a4e;--force:.09}:is(.emblem3d,.grade-card).grade-2{--lueur:#ff7a2a;--force:.13}:is(.emblem3d,.grade-card).grade-3{--lueur:#ffa52e;--force:.16}:is(.emblem3d,.grade-card).grade-4{--lueur:#ffc23a;--force:.19}:is(.emblem3d,.grade-card).grade-5{--lueur:#fff0c8;--force:.22}
-.emblem3d:has(.emblem-drawn){filter:none}
-@media(prefers-reduced-motion:reduce){.emblem-drawn::before,.embleme:has(img)::before{animation:none}}
 
 /* ---- what the time is for ---- */
 .pastille{flex:none;width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 2px rgb(255 255 255/.28)}
@@ -230,3 +219,17 @@ html[data-theme=eco]:not([data-page=home]) :is(.verre,.card,.modal,.tile-grid,.t
 html[data-theme=eco]:not([data-page=home]) :is(.verre,.card,.modal,.tile-grid,.toast){--teinte:#1a202c;background:#1a202c!important;box-shadow:inset 0 0 0 1px #2c3444!important}
 html[data-theme=eco] :is(.timer-clock,.rond,.status-chip){text-shadow:none!important}
 html[data-theme=eco] .timer-clock .chf{-webkit-mask:none;mask:none}
+
+/* ---- pendentifs de grade : images fixes, une lueur douce derrière, plus forte à chaque grade ---- */
+.pendant{position:relative;width:min(76vw,300px);aspect-ratio:1;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;border-radius:32px;perspective:1100px}.pendant:active{cursor:grabbing}
+.pendant::before,.emblem-zone::before{content:"";position:absolute;inset:-4% -8% -8%;border-radius:50%;background:radial-gradient(closest-side,var(--lueur) 0%,transparent);opacity:var(--force);pointer-events:none}
+.pendant-tilt,.pendant-spin{position:absolute;inset:0;transform-style:preserve-3d}.pendant-spin{will-change:transform}
+.pendant img{position:absolute;inset:0;width:100%;height:100%;max-width:none;pointer-events:none;backface-visibility:hidden;-webkit-backface-visibility:hidden}.pendant .edge{backface-visibility:visible;-webkit-backface-visibility:visible}
+.pendant .fire{left:26.56%;top:30.47%;width:46.88%;height:58.59%;animation:pendant-fire 3.4s ease-in-out infinite alternate}.pendant .fire+.fire{animation-duration:4.7s;animation-delay:-2.9s}
+@keyframes pendant-fire{0%,12%{opacity:0}88%,to{opacity:1}}
+.pendant .shade{filter:brightness(0);opacity:0}
+.pendant.locked{filter:brightness(.62) saturate(.55)}.pendant.locked .fire,.pendant.still .fire{animation:none;opacity:0}.pendant.paused .fire{animation-play-state:paused}
+.pendant-hint{font-size:.9375rem;color:var(--text-muted)}
+.emblem-zone .embleme{position:relative}
+:is(.pendant,.grade-card).grade-0{--lueur:#8d99ad;--force:.1}:is(.pendant,.grade-card).grade-1{--lueur:#d0662c;--force:.2}:is(.pendant,.grade-card).grade-2{--lueur:#ff9440;--force:.24}:is(.pendant,.grade-card).grade-3{--lueur:#ffb13f;--force:.3}:is(.pendant,.grade-card).grade-4{--lueur:#27cfcb;--force:.32}:is(.pendant,.grade-card).grade-5{--lueur:#ff3a4e;--force:.36}
+@media(prefers-reduced-motion:reduce){.pendant .fire{animation:none;opacity:0}}

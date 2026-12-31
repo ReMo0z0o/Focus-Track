@@ -37,7 +37,7 @@ import {
 import type { BadgeDef } from '@/components/BadgeMedal'
 
 /**
- * Gamified grade & badges section: rank emblem with rising embers, a
+ * Gamified grade & badges section: rank pendant, a
  * six-step progression track, a streak card with the last 7 days, and
  * metallic tier medals. Pure presentation — all thresholds and formulas
  * live in lib/stats.
@@ -234,38 +234,15 @@ function CountUpValue({ value }: { value: number }) {
 /* Grade card: emblem + progression track                              */
 /* ------------------------------------------------------------------ */
 
-const EMBERS = [
-  { left: '32%', delay: '0s', duration: '3.4s', size: 5 },
-  { left: '48%', delay: '1.1s', duration: '2.8s', size: 4 },
-  { left: '62%', delay: '0.5s', duration: '3.8s', size: 5 },
-  { left: '40%', delay: '2.2s', duration: '3.1s', size: 3 },
-  { left: '56%', delay: '1.7s', duration: '2.6s', size: 4 },
-  { left: '68%', delay: '2.8s', duration: '3.5s', size: 3 },
-]
-
 function GradeCard({ grade, qualified }: { grade: number; qualified: number }) {
   const nextAt = GRADE_THRESHOLDS[grade + 1]
   const shownDays = useCountUp(qualified)
   const progress =
     nextAt !== undefined ? Math.min(1, qualified / nextAt) : 1
-  const emberCount = Math.min(EMBERS.length, grade + 1)
 
   return (
     <div className={`grade-card grade-${grade} anim-1`}>
       <div className="emblem-zone" aria-hidden="true">
-        {EMBERS.slice(0, emberCount).map((e, i) => (
-          <span
-            key={i}
-            className="ember"
-            style={{
-              left: e.left,
-              width: e.size,
-              height: e.size,
-              animationDelay: e.delay,
-              animationDuration: e.duration,
-            }}
-          />
-        ))}
         <GradeEmblem level={grade} />
       </div>
 

@@ -1236,24 +1236,6 @@ input, select {
   filter: drop-shadow(0 0 6px var(--tier-glow));
 }
 
-.ember {
-  position: absolute;
-  bottom: 22px;
-  border-radius: 50%;
-  background: var(--tier-hi);
-  box-shadow: 0 0 8px var(--tier-glow);
-  opacity: 0;
-  animation: ember-rise 3s linear infinite;
-  pointer-events: none;
-}
-
-@keyframes ember-rise {
-  0% { transform: translate(0, 0) scale(1); opacity: 0; }
-  12% { opacity: 0.9; }
-  60% { opacity: 0.55; }
-  100% { transform: translate(9px, -105px) scale(0.25); opacity: 0; }
-}
-
 .grade-name {
   margin-top: 0.5rem;
   font-size: 1.55rem;
@@ -2451,15 +2433,6 @@ input, select {
   padding: 0.6rem 0;
 }
 
-.drag-hint {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-size: 0.76rem;
-  color: var(--text-faint);
-  user-select: none;
-}
-
 .showcase-name {
   font-size: 1.7rem;
   font-weight: 760;
@@ -2510,131 +2483,6 @@ input, select {
   background: color-mix(in srgb, var(--tier) 16%, transparent);
   border-color: var(--tier);
   color: var(--tier-hi);
-}
-
-/* ---------- 3D emblem viewer ---------- */
-
-.emblem3d {
-  position: relative;
-  perspective: 900px;
-  cursor: grab;
-  touch-action: pan-y;
-  user-select: none;
-}
-
-.emblem3d:active { cursor: grabbing; }
-
-.emblem3d-stage {
-  position: absolute;
-  inset: 0;
-  transform-style: preserve-3d;
-  will-change: transform;
-}
-
-.emblem3d-face {
-  position: absolute;
-  inset: 0;
-  backface-visibility: hidden;
-}
-
-.emblem3d-face .grade-emblem {
-  filter: drop-shadow(0 0 26px var(--tier-glow));
-}
-
-/* ---- medal reverse: engravings that spin up with the grade ---- */
-
-.grade-emblem-back .bk-hand,
-.grade-emblem-back .bk-bezel,
-.grade-emblem-back .bk-orbit {
-  transform-box: view-box;
-  transform-origin: 60px 66px;
-}
-
-/* clock hand sweeps faster as the grade climbs */
-.grade-emblem-back .bk-hand {
-  animation: bk-rotate calc(var(--flame-speed, 3s) * 4) linear infinite;
-}
-
-.grade-emblem-back .bk-bezel {
-  animation: bk-rotate 70s linear infinite;
-}
-
-.grade-emblem-back .bk-orbit {
-  animation: bk-rotate calc(var(--flame-speed, 3s) * 3) linear infinite;
-}
-
-.grade-emblem-back .bk-orbit.rev {
-  animation: bk-rotate calc(var(--flame-speed, 3s) * 5) linear infinite reverse;
-}
-
-@keyframes bk-rotate {
-  to { transform: rotate(360deg); }
-}
-
-.grade-emblem-back .bk-rays {
-  opacity: 0.3;
-  animation: bk-rays-breathe calc(var(--flame-speed, 3s) * 2) ease-in-out infinite;
-}
-
-@keyframes bk-rays-breathe {
-  0%, 100% { opacity: 0.18; }
-  50% { opacity: 0.42; }
-}
-
-.grade-emblem-back .bk-halo {
-  transform-box: view-box;
-  transform-origin: 60px 66px;
-  animation: halo-pulse calc(var(--flame-speed, 3s) * 1.6) ease-in-out infinite;
-}
-
-.grade-emblem-back .bk-star {
-  transform-box: view-box;
-  animation: sparkle-twinkle 3.8s ease-in-out infinite;
-}
-
-.grade-emblem-back .bk-glint {
-  transform-box: view-box;
-  animation: emblem-glint calc(var(--flame-speed, 3s) * 3.2) ease-in-out infinite;
-}
-
-.grade-emblem-back .bk-numeral {
-  font-family: var(--font);
-  font-size: 13px;
-  font-weight: 750;
-  letter-spacing: 0.12em;
-  fill: color-mix(in srgb, var(--tier-hi) 85%, transparent);
-}
-
-.emblem3d-core {
-  position: absolute;
-  inset: 0;
-}
-
-.emblem3d-core .core-fill {
-  fill: color-mix(in srgb, var(--tier-lo) 30%, #0a0d13);
-}
-
-.emblem3d-side {
-  position: absolute;
-  background: linear-gradient(180deg,
-    color-mix(in srgb, var(--tier) 62%, #1a1408),
-    color-mix(in srgb, var(--tier-lo) 82%, #05070b));
-  backface-visibility: visible;
-}
-
-.emblem3d-shadow {
-  position: absolute;
-  left: 12%;
-  right: 12%;
-  bottom: -26px;
-  height: 22px;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.55), transparent 70%);
-  pointer-events: none;
-}
-
-.emblem3d.locked {
-  filter: grayscale(0.85) brightness(0.75);
 }
 
 /* ---------- theme cards ---------- */

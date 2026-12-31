@@ -265,19 +265,7 @@ function Pane({ className, title, children }: { className: string; title: string
 }
 
 function Grade({ level }: { level: number }) {
-  const ref = useRef<HTMLCanvasElement>(null)
-  useEffect(() => {
-    let remove: (() => void) | undefined
-    let gone = false
-    void loadFg().then(() => {
-      if (!gone && ref.current) remove = window.grades.poser(ref.current, level)
-    })
-    return () => {
-      gone = true
-      remove?.()
-    }
-  }, [level])
-  return <span className="lp-gv" aria-hidden="true"><canvas ref={ref} style={{ backgroundImage: `url(/fg/grade-${level}.webp)` }} /></span>
+  return <img className="lp-gv" src={`/fg/pendant/${level}-m.webp`} alt="" width={320} height={320} loading="lazy" />
 }
 
 function Worlds() {
