@@ -157,7 +157,7 @@ export function unlockLabel(c: UnlockCondition): string {
     case 'anyDiamond':
       return 'Earn any Diamond badge'
     case 'all':
-      // "Earn any Diamond badge + reach the Lighthouse grade" — only the
+      // "Earn any Diamond badge + reach the Inferno grade" — only the
       // first clause keeps its capital.
       return c.conditions
         .map((sub, i) => {
@@ -298,7 +298,7 @@ export const THEMES: ThemeDef[] = [
   },
   {
     id: 'aurora',
-    name: 'Lighthouse Aurora',
+    name: 'Grand Aurora',
     tagline: 'The keeper’s light, always on.',
     condition: { kind: 'grade', level: 5 },
     preview: { accent: '#ffd98a', accentStrong: '#fff0c4', bg: '#0d0e12', surface: '#161a22' },
@@ -357,7 +357,7 @@ export const THEMES: ThemeDef[] = [
     name: 'Dragon’s Lair',
     tagline: 'Smoke and embers from a sleeping hoard.',
     // The rarest theme: a Diamond badge is not enough on its own — the
-    // hoard only opens for a Lighthouse.
+    // hoard only opens for an Inferno.
     condition: {
       kind: 'all',
       conditions: [{ kind: 'anyDiamond' }, { kind: 'grade', level: 5 }],

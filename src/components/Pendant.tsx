@@ -11,6 +11,12 @@ const DRAG_TURNS_PER_PX = 1 / 620
 const KEY_TURN = 1 / 18
 const FLICK_DECAY_MS = 380
 
+/** The film starts with the front turned a little to the left. */
+const START_DEG = -24
+/** From this grade on, the fire also shines through the back. */
+const LIT_BACK_FROM = 4
+const BACK_LIGHT = 0.4
+
 const wrap = (turn: number) => ((turn % 1) + 1) % 1
 
 export function Pendant({ level, locked = false }: { level: number; locked?: boolean }) {
@@ -31,9 +37,19 @@ export function Pendant({ level, locked = false }: { level: number; locked?: boo
     let lastT = 0
     let raf = 0
 
+    /** The light of the fire follows the opening it comes from. */
+    const aim = () => {
+      const angle = ((START_DEG + turn * 360) * Math.PI) / 180
+      const facing = Math.cos(angle)
+      const seen = facing > 0 ? facing : level >= LIT_BACK_FROM ? -facing * BACK_LIGHT : 0
+      el.style.setProperty('--seen', Math.min(1, seen * 1.3).toFixed(3))
+      el.style.setProperty('--wide', Math.max(0.15, Math.abs(facing)).toFixed(3))
+      el.style.setProperty('--aside', `${(Math.sin(angle) * 9).toFixed(1)}%`)
+    }
     /** Show the picture for the current turn, one request at a time so a fast drag never queues up. */
     const show = () => {
       if (film.seeking || !film.duration) return
+      aim()
       const at = wrap(turn) * (film.duration - 0.05)
       if (Math.abs(film.currentTime - at) > 0.01) film.currentTime = at
     }
@@ -84,6 +100,7 @@ export function Pendant({ level, locked = false }: { level: number; locked?: boo
       glide()
     }
     const loaded = () => setReady(true)
+    aim()
 
     // The whole film first: a drag can then jump anywhere in it at once.
     const kind = film.canPlayType('video/mp4; codecs="avc1.64001f"') ? 'mp4' : 'webm'
@@ -128,6 +145,7 @@ export function Pendant({ level, locked = false }: { level: number; locked?: boo
       aria-label={`${name} pendant, drag or use the arrow keys to turn it`}
     >
       <video key={level} ref={video} muted playsInline preload="auto" />
+      {level > 0 && <span className={`fire-light fire-${level}`} />}
     </div>
   )
 }

@@ -229,3 +229,14 @@ html[data-theme=eco] .timer-clock .chf{-webkit-mask:none;mask:none}
 .pendant-hint{font-size:.9375rem;color:var(--text-muted)}
 .emblem-zone .embleme{position:relative}
 .grade-card.grade-0{--lueur:#8d99ad;--force:.1}.grade-card.grade-1{--lueur:#d0662c;--force:.2}.grade-card.grade-2{--lueur:#ff9440;--force:.24}.grade-card.grade-3{--lueur:#ffb13f;--force:.3}.grade-card.grade-4{--lueur:#27cfcb;--force:.32}.grade-card.grade-5{--lueur:#ff3a4e;--force:.36}
+
+/* ---- la lumière du feu : elle respire, de plus en plus fort à chaque grade. Rien pour Iron ---- */
+.pendant,.embleme:has(.fire-light){isolation:isolate}
+.fire-light{position:absolute;inset:0;pointer-events:none;mask-size:100% 100%;opacity:var(--seen,1);mix-blend-mode:color-dodge}
+.fire-light::before,.fire-light::after{content:"";position:absolute;inset:0;transform:translateX(var(--aside,0%)) scaleX(var(--wide,1))}
+.fire-light::before{background:radial-gradient(ellipse 21% 28% at 50% 62%,var(--feu),color-mix(in srgb,var(--feu) 45%,transparent) 55%,transparent);animation:fire-breath var(--tempo) ease-in-out infinite}
+.fire-light::after{background:radial-gradient(ellipse 46% 48% at 50% 58%,color-mix(in srgb,var(--feu) 60%,transparent),transparent);animation:fire-breath calc(var(--tempo)*1.37) ease-in-out -1.3s infinite}
+@keyframes fire-breath{0%,to{opacity:calc(var(--vif)*.12)}18%{opacity:calc(var(--vif)*.7)}31%{opacity:calc(var(--vif)*.38)}52%{opacity:var(--vif)}68%{opacity:calc(var(--vif)*.45)}80%{opacity:calc(var(--vif)*.62)}}
+.fire-1{--feu:#b8501c;--vif:.3;--tempo:6s}.fire-2{--feu:#b8682a;--vif:.4;--tempo:5.4s}.fire-3{--feu:#cc8a30;--vif:.72;--tempo:4.8s}.fire-4{--feu:#38b0ac;--vif:.7;--tempo:4.3s}.fire-5{--feu:#ff7a62;--vif:1;--tempo:3.8s}
+.pendant.locked .fire-light,html[data-theme=eco] .fire-light{display:none}
+@media(prefers-reduced-motion:reduce){.fire-light{display:none}}

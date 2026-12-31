@@ -270,12 +270,12 @@ function ladder(value: number, thresholds: number[]): number {
 
 export const GRADE_THRESHOLDS = [0, 1, 3, 7, 14, 25]
 export const GRADE_NAMES = [
-  'Ember',
-  'Kindling',
+  'Iron',
+  'Spark',
   'Flame',
-  'Torch',
-  'Beacon',
-  'Lighthouse',
+  'Blaze',
+  'Bluefire',
+  'Inferno',
 ]
 
 /** The medal material, shown under each badge disc. */

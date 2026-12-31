@@ -42,7 +42,7 @@ badges.
   under; the profile (yours and the one friends see) shows the focus-weighted
   mode over the last 3 worked days with 2h+ of focus — the threshold you
   actually work with, not just today's setting.
-- **Grade** (Ember → Lighthouse): days with 2h+ of focus in the last 30 days.
+- **Grade** (Iron → Inferno): days with 2h+ of focus in the last 30 days.
 - **Streak**: consecutive 2h+ days.
 - **Badges** (Bronze → Diamond), each with its own rank nicknames from
   Goldfish to Monolith:

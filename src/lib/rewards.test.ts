@@ -58,7 +58,7 @@ describe('computeMilestones + merge', () => {
       session('2026-07-11T09:00:00', 7200),
     ]
     const current = computeMilestones(sessions, NOW)
-    expect(current.grade).toBe(1) // 2 qualified days -> Kindling
+    expect(current.grade).toBe(1) // 2 qualified days -> Spark
     expect(current.streak).toBe(2)
     expect(current.sessions).toBe(2)
     expect(current.concTier).toBe(5) // two perfect 2h runs
@@ -118,7 +118,7 @@ describe('unlock conditions', () => {
   })
 
   it('labels are human-readable', () => {
-    expect(unlockLabel({ kind: 'grade', level: 3 })).toContain('Torch')
+    expect(unlockLabel({ kind: 'grade', level: 3 })).toContain('Blaze')
     expect(unlockLabel({ kind: 'concTier', tier: 1 })).toContain('Bronze')
   })
 
@@ -131,7 +131,7 @@ describe('unlock conditions', () => {
     expect(isUnlocked(both, normalizeMilestones({ ratioTier: 5, grade: 2 }))).toBe(
       false,
     )
-    // Lighthouse but no Diamond badge — same.
+    // Inferno but no Diamond badge — same.
     expect(isUnlocked(both, normalizeMilestones({ grade: 5 }))).toBe(false)
     expect(
       isUnlocked(both, normalizeMilestones({ concTier: 5, grade: 5 })),
@@ -150,7 +150,7 @@ describe('unlock conditions', () => {
     expect(unlockProgress(both, EMPTY_MILESTONES)).toBe(0)
   })
 
-  it('the Dragon’s Lair theme demands a Diamond badge and Lighthouse', () => {
+  it('the Dragon’s Lair theme demands a Diamond badge and Inferno', () => {
     const dragon = THEMES.find((t) => t.id === 'dragon')!
     const diamondOnly = normalizeMilestones({ concTier: 5, grade: 4 })
     expect(isUnlocked(dragon.condition, diamondOnly)).toBe(false)
@@ -158,7 +158,7 @@ describe('unlock conditions', () => {
       isUnlocked(dragon.condition, normalizeMilestones({ concTier: 5, grade: 5 })),
     ).toBe(true)
     expect(unlockLabel(dragon.condition)).toBe(
-      'Earn any Diamond badge + reach the Lighthouse grade',
+      'Earn any Diamond badge + reach the Inferno grade',
     )
   })
 })

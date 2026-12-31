@@ -16,19 +16,19 @@ const WORLDS = [
   { id: 'polar', name: 'Polar Night', unlock: 'Gold in Dead Air', tint: '#b9e6ff', accent: '#9fdcff' },
   { id: 'sakura', name: 'Sakura Drift', unlock: 'a 14-day streak', tint: '#ffb6d0', accent: '#ff9ec0' },
   { id: 'future', name: 'Neon Future', unlock: 'a 7-day streak', tint: '#5ff0f5', accent: '#22e0e8' },
-  { id: 'dragon', name: 'Dragon’s Lair', unlock: 'a Diamond badge and Lighthouse', tint: '#ff8a7e', accent: '#ff5346' },
+  { id: 'dragon', name: 'Dragon’s Lair', unlock: 'a Diamond badge and Inferno', tint: '#ff8a7e', accent: '#ff5346' },
   { id: 'abyss', name: 'The Abyss', unlock: '25 sessions', tint: '#5fe3dc', accent: '#38c8c2' },
   { id: 'jungle', name: 'Deep Jungle', unlock: '15 sessions', tint: '#8fe36c', accent: '#6fce4e' },
   { id: 'storm', name: 'Thunderhead', unlock: 'Platinum in Attention Span', tint: '#bccaff', accent: '#a5b8ff' },
 ]
 
 const GRADES = [
-  ['Ember', 'day one'],
-  ['Kindling', '1 day'],
+  ['Iron', 'day one'],
+  ['Spark', '1 day'],
   ['Flame', '3 days'],
-  ['Torch', '7 days'],
-  ['Beacon', '14 days'],
-  ['Lighthouse', '25 days'],
+  ['Blaze', '7 days'],
+  ['Bluefire', '14 days'],
+  ['Inferno', '25 days'],
 ]
 
 /** What the first two hours look like while you scroll. */
@@ -167,7 +167,7 @@ function LandingPage() {
 
         <section className="lp-w lp-sec">
           <h2>Two good hours make a day count</h2>
-          <p className="lp-in">Stack them up over thirty days and your grade climbs, from Ember to Lighthouse at 25 days.</p>
+          <p className="lp-in">Stack them up over thirty days and your grade climbs, from Iron to Inferno at 25 days.</p>
           <div className="lp-grd">
             {GRADES.map(([name, days], i) => (
               <div key={name}>
