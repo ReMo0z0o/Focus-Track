@@ -24,6 +24,7 @@ import {
   mergeMilestones,
   normalizeMilestones,
 } from '@/lib/rewards'
+import { WorkPill, WorkRecap } from '@/components/Work'
 import { GradeEmblem } from '@/components/GradeEmblem'
 
 export const Route = createFileRoute('/_authenticated/app')({
@@ -118,7 +119,7 @@ function SessionPage() {
 
   /* ---------------- worlds, one tap away ---------------- */
   const [plateau, setPlateau] = useState<'monde' | 'fin' | null>(null)
-  const [bilan, setBilan] = useState<{ focus: number; idle: number } | null>(null)
+  const [bilan, setBilan] = useState<{ id: string | null; focus: number; idle: number } | null>(null)
   // The light rises with this session: under the horizon at the start, fully up after two hours.
   // It stays where it got to while the summary is open.
   const light = Math.min(1, (active ? focusSeconds : (bilan?.focus ?? 0)) / DAILY_GOAL_SECONDS)
@@ -141,7 +142,7 @@ function SessionPage() {
     return () => removeEventListener('keydown', f)
   }, [plateau, bilan])
   const terminer = async () => {
-    const b = { focus: focusSeconds, idle: idleSeconds }
+    const b = { id: active?.id ?? null, focus: focusSeconds, idle: idleSeconds }
     setPlateau(null)
     await handleStop()
     setBilan(b)
@@ -159,6 +160,7 @@ function SessionPage() {
           {statusChip}
         </div>
         <Roule texte={fmtClock(focusSeconds)} pause={isIdle} />
+        <WorkPill />
       </section>
 
       <div className="poste">
@@ -263,6 +265,7 @@ function SessionPage() {
               <div><div className="label">Pause</div><div className="value">{fmtDuration(bilan.idle)}</div></div>
               <div><div className="label">Today</div><div className="value">{fmtDuration(todayFocus)}</div></div>
             </div>
+            <WorkRecap session={bilan.id} />
             <button type="button" className="btn btn-primary btn-lg" autoFocus onClick={() => setBilan(null)}>Done</button>
           </div>
         </div>

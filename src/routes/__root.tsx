@@ -16,6 +16,7 @@ import {
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query'
 import type { Session, User } from '@supabase/supabase-js'
 import { supabase } from '@/integrations/supabase/client'
+import { unlinkEveryone } from '@/lib/supcourses'
 import { ToastProvider } from '@/components/Toaster'
 import { Scene } from '@/components/Scene'
 import { ThemeBackdrop } from '@/components/ThemeBackdrop'
@@ -89,6 +90,7 @@ function AuthProvider({ children }: { children: ReactNode }) {
 
   const signOut = async () => {
     await supabase.auth.signOut()
+    unlinkEveryone()
     queryClient.clear()
     // Themes are per-account rewards: don't leave the previous user's look
     // (and animated backdrop) running on the login page for the next person.

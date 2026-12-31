@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useServerFn } from '@tanstack/react-start'
+import { useWork } from '@/lib/work-context'
 import { deleteSession, getRecentSessions } from '@/lib/sessions.functions'
 import {
   APP_LOCALE,
@@ -44,6 +45,8 @@ export function StatsView() {
   const getRecentSessionsFn = useServerFn(getRecentSessions)
   const deleteSessionFn = useServerFn(deleteSession)
 
+  const { removeSession } = useWork()
+
   const [period, setPeriod] = useState<Period>('week')
 
   const sessionsQuery = useQuery({
@@ -53,7 +56,8 @@ export function StatsView() {
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => deleteSessionFn({ data: { id } }),
-    onSuccess: () => {
+    onSuccess: (_, id) => {
+      removeSession(id)
       void queryClient.invalidateQueries({ queryKey: ['sessions'] })
       toast('Session deleted')
     },

@@ -14,6 +14,7 @@ import {
   startAmbience,
   stopAmbience,
 } from '@/lib/audio'
+import { WorkSettings } from '@/components/Work'
 import { useToast } from '@/components/Toaster'
 
 export const Route = createFileRoute('/_authenticated/settings')({
@@ -185,6 +186,7 @@ function SettingsPage() {
             </div>
           )}
         </section>
+        <WorkSettings />
       </div>
 
       <div className={`sauver verre${modifie ? ' la' : ''}`} data-verre="50" aria-hidden={!modifie} inert={!modifie ? true : undefined}>

@@ -26,6 +26,9 @@ import {
 } from '@/lib/rewards'
 import { applyTheme } from '@/lib/theme'
 import { fmtClock } from '@/lib/stats'
+import { WorkPicker } from '@/components/Work'
+import { WorkProvider } from '@/lib/work-context'
+import { keepWanted } from '@/lib/supcourses'
 import { useToast } from '@/components/Toaster'
 import { useAuth } from '@/routes/__root'
 
@@ -35,6 +38,8 @@ export const Route = createFileRoute('/_authenticated')({
 
 function AuthenticatedLayout() {
   const { user, isLoading } = useAuth()
+  // Before the login page can lose what SupCourses asked to open
+  useEffect(keepWanted, [])
 
   // Supabase sessions live client-side; while the session is being restored
   // (and during SSR) show a quiet loading state instead of flashing /login.
@@ -53,7 +58,9 @@ function AuthenticatedLayout() {
 
   return (
     <SessionEngineProvider>
-      <AppShell />
+      <WorkProvider>
+        <AppShell />
+      </WorkProvider>
     </SessionEngineProvider>
   )
 }
@@ -233,6 +240,7 @@ function AppShell() {
       <main className="container page">
         <Outlet />
       </main>
+      <WorkPicker />
       <IdleModal />
     </>
   )

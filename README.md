@@ -79,6 +79,20 @@ badges.
   marks persisted in `profiles.milestones`, so a dip in recent form never
   re-locks a reward.
 
+## SupCourses link (optional)
+
+FocusGuard and [SupCourses](https://www.supcourses.com) are independent: each
+has its own accounts and database, and works alone. Someone who uses both can
+connect them in Settings, then pick a course, chapter, subchapter or task under
+the clock. Only then does anything about SupCourses appear on the session page.
+
+- `src/lib/supcourses.ts`: sign-in (OAuth 2.1 with PKCE, in a popup) and calls.
+- `src/lib/work.ts`: cuts the focus clock into periods, one per subject.
+- `src/lib/work-context.tsx`: keeps periods in localStorage until SupCourses has
+  them, sends them every minute, on pause and at the end of a session.
+
+Deleting a session here also removes its time from SupCourses.
+
 ## Stack
 
 - [TanStack Start](https://tanstack.com/start) v1 — React 19, SSR, file-based
