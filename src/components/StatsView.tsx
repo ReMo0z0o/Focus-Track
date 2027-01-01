@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useServerFn } from '@tanstack/react-start'
 import { useWork } from '@/lib/work-context'
+import { CoachPrompts } from '@/components/CoachPrompts'
 import { useSessionEngine } from '@/lib/session-engine'
 import { forgetUnsaved } from '@/lib/unsaved'
 import { deleteSession, getRecentSessions } from '@/lib/sessions.functions'
@@ -238,6 +239,8 @@ export function StatsView() {
           <FocusPauseChart buckets={stackedBuckets} />
         </div>
       </div>
+
+      <CoachPrompts onStats />
 
       <GradeBadges sessions={sessions} now={now} />
 

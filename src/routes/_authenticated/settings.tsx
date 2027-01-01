@@ -14,6 +14,7 @@ import {
   startAmbience,
   stopAmbience,
 } from '@/lib/audio'
+import { CoachPrompts } from '@/components/CoachPrompts'
 import { WorkSettings } from '@/components/Work'
 import { useToast } from '@/components/Toaster'
 
@@ -187,6 +188,7 @@ function SettingsPage() {
           )}
         </section>
         <WorkSettings />
+        <CoachPrompts />
       </div>
 
       <div className={`sauver verre${modifie ? ' la' : ''}`} data-verre="50" aria-hidden={!modifie} inert={!modifie ? true : undefined}>

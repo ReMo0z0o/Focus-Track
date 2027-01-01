@@ -7,7 +7,7 @@
 import { agreeOnLink } from '@/lib/habits'
 import type { History } from '@/lib/habits'
 
-const SITE = (import.meta.env.VITE_SUPCOURSES_URL as string | undefined) || 'https://www.supcourses.com'
+export const SITE = (import.meta.env.VITE_SUPCOURSES_URL as string | undefined) || 'https://www.supcourses.com'
 /** Public id of FocusGuard at SupCourses. Not a secret. */
 const CLIENT_ID = 'e514fad3-5935-4f1e-8cb4-70758cce2ab6'
 const TOKENS = 'focusguard.supcourses.v1:'
