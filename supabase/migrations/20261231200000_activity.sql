@@ -3,7 +3,7 @@
 -- session runs. Safe to run more than once.
 
 create table if not exists public.activity (
-  user_id uuid primary key references auth.users(id) on delete cascade,
+  user_id uuid primary key references public.profiles(id) on delete cascade,
   state text not null default 'off' check (state in ('off', 'focus', 'pause')),
   since timestamptz not null default now(),
   seen_at timestamptz not null default now(),
