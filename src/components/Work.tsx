@@ -225,7 +225,7 @@ function Picker() {
 
 /** In Settings: the only place that offers the link to someone who did not ask. */
 export function WorkSettings() {
-  const { linked, expired, connect, disconnect } = useWork()
+  const { linked, expired, connect, disconnect, habits, shareHabits } = useWork()
   const [busy, setBusy] = useState(false)
   return (
     <section className="card liaison">
@@ -243,6 +243,19 @@ export function WorkSettings() {
         <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => { setBusy(true); void disconnect().finally(() => setBusy(false)) }}>Disconnect</button>
       ) : (
         <button type="button" className="btn btn-ghost" onClick={connect}>{expired ? 'Reconnect' : 'Connect'}</button>
+      )}
+      {linked && (
+        <div className="toggle-row partage">
+          <div className="toggle-text">
+            <div className="t-label">Share how you work with your study coach</div>
+            <div className="t-sub">
+              {habits
+                ? 'Your sessions go to SupCourses: when, focus and pauses. The AI coach you connected there can use them to help you plan.'
+                : 'Off. Your coach only sees the time spent on each course, not your pauses or your concentration.'}
+            </div>
+          </div>
+          <label className="switch"><input type="checkbox" checked={habits} onChange={(e) => shareHabits(e.target.checked)} aria-label="Share how you work with your study coach" /><span className="track-el" /><span className="thumb" /></label>
+        </div>
       )}
     </section>
   )

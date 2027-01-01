@@ -4,6 +4,9 @@
  * OAuth 2.1 with PKCE, in a popup so a running session is never interrupted.
  */
 
+import { agreeOnLink } from '@/lib/habits'
+import type { History } from '@/lib/habits'
+
 const SITE = (import.meta.env.VITE_SUPCOURSES_URL as string | undefined) || 'https://www.supcourses.com'
 /** Public id of FocusGuard at SupCourses. Not a secret. */
 const CLIENT_ID = 'e514fad3-5935-4f1e-8cb4-70758cce2ab6'
@@ -121,6 +124,7 @@ export async function finishLink(search: string): Promise<'linked' | 'refused' |
       redirect_uri: redirectUri(),
       code_verifier: asked.verifier,
     })
+    agreeOnLink(asked.userId)
     return 'linked'
   } catch {
     return 'failed'
@@ -171,6 +175,10 @@ export const sendTime = (
 ) => call(userId, '', { method: 'POST', body: JSON.stringify(entry), keepalive: true })
 export const removeTime = (userId: string, session: string) =>
   call(userId, `?session=${encodeURIComponent(session)}`, { method: 'DELETE' })
+
+/** Every finished session since a date, for the study coach. An empty list erases them. */
+export const sendHistory = (userId: string, history: History) =>
+  call(userId, '', { method: 'PUT', body: JSON.stringify(history) })
 
 /* ---------------- "Start FocusGuard" links in SupCourses ---------------- */
 

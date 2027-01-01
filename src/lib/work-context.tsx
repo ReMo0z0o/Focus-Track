@@ -1,14 +1,20 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useServerFn } from '@tanstack/react-start'
+import { NOTHING, forgetHabits, historyOf, isHabitsKey, markOf, markSent, refusesHabits, setSharesHabits, sharesHabits, wasSent } from '@/lib/habits'
 import { useSessionEngine } from '@/lib/session-engine'
 import { useToast } from '@/components/Toaster'
 import { useAuth } from '@/routes/__root'
-import { SupCoursesError, fetchStudy, forgetWanted, isLinkKey, isLinked, link, removeTime, sendTime, unlink, wanted } from '@/lib/supcourses'
+import { getRecentSessions } from '@/lib/sessions.functions'
+import { SupCoursesError, fetchStudy, forgetWanted, isLinkKey, isLinked, link, removeTime, sendHistory, sendTime, unlink, wanted } from '@/lib/supcourses'
 import type { Study } from '@/lib/supcourses'
 import { EMPTY_WORK, SHORTEST, advance, close, subjectOf, unassigned } from '@/lib/work'
 import type { Subject, WorkState } from '@/lib/work'
 
+const HISTORY_RETRY_MS = 5 * 60_000
+/** The running session is shared too, this often: a coach may look in the middle of the day. */
+const LIVE_SECONDS = 5 * 60
 const STORE = 'focusguard.work.v1:'
 const SESSION_SNAPSHOT = 'focusguard.active-session.v1'
 
@@ -31,6 +37,9 @@ interface Work {
   removeSession: (id: string) => void
   picking: boolean
   setPicking: (open: boolean) => void
+  /** Sessions are shared with the study coach in SupCourses. */
+  habits: boolean
+  shareHabits: (on: boolean) => void
 }
 
 const WorkContext = createContext<Work | null>(null)
@@ -57,7 +66,7 @@ function read(userId: string): WorkState {
  * connection or a second tab never costs time already worked.
  */
 export function WorkProvider({ children }: { children: ReactNode }) {
-  const { active, focusSeconds, isIdle } = useSessionEngine()
+  const { active, focusSeconds, idleSeconds, resumes, isIdle, thresholdSeconds } = useSessionEngine()
   const { user } = useAuth()
   const userId = user?.id ?? ''
   const toast = useToast().toast
@@ -206,6 +215,72 @@ export function WorkProvider({ children }: { children: ReactNode }) {
     }
   }, [userId, edit, send, sync])
 
+  /* ---------------- how they work, for the coach ---------------- */
+
+  const [habits, setHabits] = useState(false)
+  useEffect(() => {
+    if (!userId) return
+    const look = () => setHabits(sharesHabits(userId))
+    look()
+    const onStorage = (e: StorageEvent) => {
+      if (isHabitsKey(e.key)) look()
+    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
+  }, [userId, linked])
+
+  const live = useRef<Promise<unknown>>(Promise.resolve())
+  const now = useRef({ focusSeconds, idleSeconds, resumes, thresholdSeconds })
+  now.current = { focusSeconds, idleSeconds, resumes, thresholdSeconds }
+  const step = Math.floor(focusSeconds / LIVE_SECONDS)
+  useEffect(() => {
+    const { focusSeconds: seconds, idleSeconds: pause, resumes: times, thresholdSeconds: limit } = now.current
+    if (!active || !linked || !habits || !userId || seconds < 60) return
+    const startedAt = new Date(active.startedAt).toISOString()
+    live.current = sendHistory(userId, {
+      since: startedAt,
+      sessions: [{ id: active.id, started_at: startedAt, seconds, pause_seconds: pause, resumes: times, idle_limit: limit, running: true }],
+    }).catch(() => {}) // the next update, or the finished session, will do
+  }, [active, linked, habits, userId, step, isIdle])
+
+  const getRecentSessionsFn = useServerFn(getRecentSessions)
+  const sessions = useQuery({
+    queryKey: ['sessions'],
+    queryFn: () => getRecentSessionsFn(),
+    enabled: linked && !!userId,
+  }).data
+
+  useEffect(() => {
+    if (!linked || !userId || !sessions || (!habits && !refusesHabits(userId))) return
+    const history = habits ? historyOf(sessions, Date.now()) : NOTHING
+    const mark = markOf(history)
+    if (wasSent(userId, mark)) return
+    let busy = false
+    let done = false
+    const push = async () => {
+      if (busy || done) return
+      busy = true
+      try {
+        // Behind an update of the running session, or that one could land last
+        await live.current
+        await sendHistory(userId, history)
+        markSent(userId, mark)
+        done = true
+      } catch {
+        // Offline, or SupCourses cannot store it yet: the next try will do
+      }
+      busy = false
+    }
+    void push()
+    const timer = setInterval(() => void push(), HISTORY_RETRY_MS)
+    window.addEventListener('online', push)
+    return () => {
+      done = true
+      clearInterval(timer)
+      window.removeEventListener('online', push)
+    }
+  }, [linked, userId, sessions, habits])
+
   /* ---------------- the study plan ---------------- */
 
   const studyQuery = useQuery({
@@ -298,6 +373,8 @@ export function WorkProvider({ children }: { children: ReactNode }) {
         choose(null)
         // What was worked until now still goes, then nothing is left here
         await send()
+        if (sharesHabits(userId)) await sendHistory(userId, NOTHING).catch(() => {})
+        forgetHabits(userId)
         unlink(userId)
         edit(() => EMPTY_WORK)
         setLinked(false)
@@ -307,6 +384,11 @@ export function WorkProvider({ children }: { children: ReactNode }) {
         edit((s) => ({ ...s, pending: s.pending.filter((p) => p.session !== id), removed: [...s.removed, id] }))
         void send()
       },
+      habits,
+      shareHabits: (on) => {
+        setSharesHabits(userId, on)
+        setHabits(on)
+      },
       picking,
       setPicking: (open) => {
         // Closed without connecting: do not ask again on the next page
@@ -314,7 +396,7 @@ export function WorkProvider({ children }: { children: ReactNode }) {
         setPicking(open)
       },
     }),
-    [linked, waiting, state, study, studyQuery, active, focusSeconds, choose, userId, toast, queryClient, edit, send, picking],
+    [linked, waiting, state, study, studyQuery, active, focusSeconds, choose, userId, toast, queryClient, edit, send, picking, habits],
   )
 
   return <WorkContext.Provider value={value}>{children}</WorkContext.Provider>
