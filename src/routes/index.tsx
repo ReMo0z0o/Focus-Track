@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { Dawn } from '@/components/Dawn'
+import { LandingCoach } from '@/components/LandingCoach'
 import { loadFg } from '@/fg'
 import { useAuth } from '@/routes/__root'
 
@@ -107,6 +108,7 @@ function LandingPage() {
         <a className="lp-lo" href="#top"><Mark size={28} />FocusGuard</a>
         <a href="#how">How it works</a>
         <a href="#week">Your week</a>
+        <a href="#coach">Coach</a>
         <a href="#worlds">Worlds</a>
         <Go className="lp-btn lp-p" guest="Start" member="Open" />
       </header>
@@ -164,6 +166,8 @@ function LandingPage() {
           <p className="lp-in">Focus in amber, pause in blue, day by day.</p>
           <div className="lp-cad"><img src="/fg/home/stats.webp" alt="Statistics: focus, pause, concentration and daily bars" loading="lazy" /></div>
         </section>
+
+        <LandingCoach />
 
         <section className="lp-w lp-sec">
           <h2>Two good hours make a day count</h2>

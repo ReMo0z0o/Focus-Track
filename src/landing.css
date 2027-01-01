@@ -49,3 +49,25 @@ footer{padding:26px 0}footer .lp-w{display:flex;flex-wrap:wrap;gap:4px 28px;alig
 @media(min-width:761px){.lp-nav.lp-verre{width:max-content;white-space:nowrap}.lp-cadre{min-height:min(620px,100svh)}.lp-cadre .lp-w{padding-top:84px;padding-bottom:24px}.lp-ecran{width:100%;max-width:calc((100svh - 160px) * 1.6);justify-self:center}}
 @media(min-width:761px) and (max-height:700px){.lp-ord h2{font-size:min(72px,10svh)}.lp-mots p{font-size:19px;margin-top:16px}}
 @media(min-width:761px) and (max-width:1080px){.lp-ecran{max-width:max(420px,calc((100svh - 390px) * 1.6))}}
+
+/* le coach : FocusGuard, SupCourses et Muse AI, puis quatre demandes et un exemple de réponse */
+.lp .lp-cg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:56px;align-items:center}
+.lp .lp-lien{list-style:none;margin:40px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center}
+.lp .lp-lien li{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:0 6px;line-height:1.3}
+.lp .lp-lien li+li::before{content:"";position:absolute;top:33px;right:calc(50% + 46px);width:calc(100% - 92px);height:2px;background:linear-gradient(90deg,rgb(246 172 61/.2),rgb(246 172 61/.85))}
+.lp .lp-lien b{font-size:17px;font-weight:600;margin-top:12px}.lp .lp-lien small{font-size:15px;color:var(--ink2)}
+.lp .lp-jeton{flex:none;display:grid;place-items:center;width:68px;height:68px;border-radius:21px;background:#fff;box-shadow:0 18px 30px -16px rgb(0 0 0/.8)}.lp .lp-jeton svg{width:40px;height:40px}.lp .lp-jeton img{width:42px;height:auto}
+.lp .lp-j-fg{background:linear-gradient(#262a34,#14171f);box-shadow:inset 0 1px .5px rgb(255 255 255/.3),0 18px 30px -16px rgb(0 0 0/.8)}
+.lp .lp-etapes{margin:34px 0 0;padding:0;counter-reset:etape}.lp .lp-etapes li{counter-increment:etape;display:flex;gap:14px;align-items:baseline;padding:11px 0;border-top:1px solid #2b3140;color:var(--ink2)}.lp .lp-etapes li::before{content:counter(etape);flex:none;display:grid;place-items:center;align-self:center;width:28px;height:28px;border-radius:50%;background:rgb(246 172 61/.16);color:var(--accent);font-size:14px;font-weight:600}
+.lp .lp-cb{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.lp .lp-ch{border-radius:36px;padding:22px;background:rgb(255 255 255/.06);box-shadow:inset 0 1px .5px rgb(255 255 255/.2),0 40px 80px -40px rgb(0 0 0/.9)}
+.lp .lp-ch header{display:flex;align-items:center;gap:12px;padding-bottom:16px;border-bottom:1px solid rgb(255 255 255/.1)}.lp .lp-ch header .lp-jeton{width:44px;height:44px;border-radius:14px}.lp .lp-ch header .lp-jeton img{width:28px}.lp .lp-ch header b{font-weight:600}.lp .lp-ch header small{margin-left:auto;font-size:14px;color:var(--ink2);padding:4px 12px;border-radius:12px;background:rgb(255 255 255/.08)}
+.lp .lp-fil{display:flex;flex-direction:column;gap:12px;padding:22px 0;min-height:292px;justify-content:flex-start}
+.lp .lp-fil p{padding:14px 18px;border-radius:22px;max-width:92%;animation:lp-bulle .45s var(--doux) backwards}.lp .lp-q{align-self:flex-end;background:var(--accent);color:var(--on);font-weight:500;border-bottom-right-radius:8px}.lp .lp-r{align-self:flex-start;background:rgb(255 255 255/.09);border-bottom-left-radius:8px;animation-delay:.12s}
+.lp .lp-demandes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.lp .lp-demandes button{min-height:52px;padding:10px 14px;border-radius:18px;text-align:center;font-size:15px;font-weight:500;line-height:1.25;color:var(--ink2);background:rgb(255 255 255/.06);transition:background .3s,color .3s,transform .35s var(--ressort)}.lp .lp-demandes button:hover{color:var(--ink);background:rgb(255 255 255/.12)}.lp .lp-demandes button:active{transform:scale(.97)}.lp .lp-demandes [aria-pressed=true]{background:rgb(255 255 255/.17);color:var(--ink);box-shadow:inset 0 1px .5px rgb(255 255 255/.5)}
+.lp .lp-mention{margin-top:24px;font-size:14px;color:var(--ink2)}
+@keyframes lp-bulle{from{opacity:0;transform:translateY(10px)}}
+@media(max-width:980px){.lp .lp-cg{grid-template-columns:minmax(0,1fr);gap:40px}.lp .lp-fil{min-height:250px}}
+@media(max-width:760px){.lp .lp-ch{padding:16px;border-radius:28px}.lp .lp-fil{min-height:330px}.lp .lp-fil p{max-width:100%}.lp .lp-jeton{width:58px;height:58px;border-radius:18px}.lp .lp-jeton svg{width:34px;height:34px}.lp .lp-jeton img{width:36px}.lp .lp-lien li+li::before{top:28px;right:calc(50% + 38px);width:calc(100% - 76px)}.lp .lp-lien b{font-size:15px}.lp .lp-lien small{font-size:13px}.lp .lp-cb .lp-btn{flex:1 1 100%}}
+@media(prefers-reduced-motion:reduce){.lp .lp-fil p{animation:none}}
+@media(max-width:980px){.lp .lp-cg{display:flex;flex-direction:column;align-items:stretch;gap:0}.lp .lp-cg>div:first-child{display:contents}.lp .lp-ch{order:1;margin-top:34px}.lp .lp-etapes{order:2}.lp .lp-cb{order:3}}
