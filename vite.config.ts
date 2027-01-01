@@ -4,7 +4,12 @@ import { tanstackStart } from '@tanstack/react-start/plugin/vite'
 import { nitro } from 'nitro/vite'
 import viteReact from '@vitejs/plugin-react'
 
+declare const process: { env: Record<string, string | undefined> }
+/** Tells a tab left open that a newer version is online. */
+const BUILD = process.env.VERCEL_GIT_COMMIT_SHA ?? 'local'
+
 export default defineConfig(({ command }) => ({
+  define: { __BUILD__: JSON.stringify(BUILD) },
   plugins: [
     tsConfigPaths({ projects: ['./tsconfig.json'] }),
     // tanstackStart must come before viteReact.

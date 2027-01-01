@@ -31,6 +31,19 @@ export const DAILY_GOAL_SECONDS = 2 * 60 * 60
 /** A pause this long ends the session on its own — you have clearly left. */
 export const MAX_PAUSE_SECONDS = 3 * 60 * 60
 
+/**
+ * When an open session was last known to run, if that is longer ago than a
+ * session may stay paused. Its counters are saved every minute, so together
+ * they tell how far it got. Null while it may still be running.
+ */
+export function forgottenSince(
+  s: Pick<SessionRow, 'started_at' | 'focus_seconds' | 'idle_seconds'>,
+  now: number,
+): number | null {
+  const last = new Date(s.started_at).getTime() + (s.focus_seconds + s.idle_seconds) * 1000
+  return now - last > MAX_PAUSE_SECONDS * 1000 ? last : null
+}
+
 /** How many days of session detail the stats page lists. */
 export const SESSION_LIST_DAYS = 5
 

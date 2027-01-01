@@ -1,6 +1,8 @@
 import { createServerFn } from '@tanstack/react-start'
 import { requireSupabaseAuth } from '@/lib/supabase-auth'
-import { canDeleteSession } from '@/lib/stats'
+import type { SupabaseClient } from '@supabase/supabase-js'
+import type { Database } from '@/integrations/supabase/types'
+import { canDeleteSession, forgottenSince } from '@/lib/stats'
 import type { SessionRow } from '@/lib/stats'
 
 const RECENT_WINDOW_DAYS = 60
@@ -117,10 +119,58 @@ export const endSession = createServerFn({ method: 'POST' })
     return { id: data.id }
   })
 
+/** What the running session has counted so far. Never touches one that has ended. */
+export const saveProgress = createServerFn({ method: 'POST' })
+  .validator((input: { id: string; focus_seconds: number; idle_seconds: number; resumes_count: number }) => ({
+    id: asUuid(input.id, 'session id'),
+    focus_seconds: asNonNegativeInt(input.focus_seconds, 'focus_seconds'),
+    idle_seconds: asNonNegativeInt(input.idle_seconds, 'idle_seconds'),
+    resumes_count: asNonNegativeInt(input.resumes_count, 'resumes_count'),
+  }))
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ data: { id, ...counters }, context }) => {
+    const { error } = await context.supabase
+      .from('focus_sessions')
+      .update(counters)
+      .eq('id', id)
+      .eq('user_id', context.user.id)
+      .is('ended_at', null)
+    return { success: !error }
+  })
+
+/**
+ * Closes sessions left behind by a computer that never came back, at the last
+ * moment they were known to run. If that computer does come back, it saves its
+ * own exact counters over these.
+ */
+async function closeForgotten(supabase: SupabaseClient<Database>, userId: string) {
+  const { data } = await supabase
+    .from('focus_sessions')
+    .select('id, started_at, focus_seconds, idle_seconds')
+    .eq('user_id', userId)
+    .is('ended_at', null)
+    .gt('focus_seconds', 0)
+    .limit(20)
+  for (const row of data ?? []) {
+    const ended = forgottenSince(row, Date.now())
+    if (ended === null) continue
+    await supabase
+      .from('focus_sessions')
+      .update({ ended_at: new Date(ended).toISOString() })
+      .eq('id', row.id)
+      .eq('user_id', userId)
+      .is('ended_at', null)
+  }
+}
+
+/** The build that is online, for tabs left open since an older one. */
+export const getBuild = createServerFn({ method: 'GET' }).handler(() => __BUILD__)
+
 /** Last 1000 sessions within the last 60 days, newest first. */
 export const getRecentSessions = createServerFn({ method: 'GET' })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }): Promise<SessionRow[]> => {
+    await closeForgotten(context.supabase, context.user.id)
     const since = new Date(
       Date.now() - RECENT_WINDOW_DAYS * 24 * 60 * 60 * 1000,
     ).toISOString()

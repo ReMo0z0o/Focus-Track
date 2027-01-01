@@ -9,11 +9,12 @@ import {
 import type { ReactNode } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useServerFn } from '@tanstack/react-start'
-import { endSession, getProfile, startSession } from '@/lib/sessions.functions'
+import { endSession, getProfile, saveProgress, startSession } from '@/lib/sessions.functions'
 import { useIdleDetector } from '@/hooks/use-idle-detector'
 import type { IdleDetectorAPI, IdleState } from '@/hooks/use-idle-detector'
 import { DEFAULT_REMINDER_SOUND, playReminderSound, unlockAudio } from '@/lib/audio'
 import { MAX_PAUSE_SECONDS, fmtClock, fmtDuration } from '@/lib/stats'
+import { useFreshBuild } from '@/lib/fresh'
 import { forgetUnsaved, keepUnsaved, readUnsaved } from '@/lib/unsaved'
 import type { Unsaved } from '@/lib/unsaved'
 import { useToast } from '@/components/Toaster'
@@ -38,6 +39,8 @@ export const SLEEP_GAP_MS = 90_000
 /** After this long without an answer, a session is closed and saved later. */
 const SAVE_TIMEOUT_MS = 10_000
 const SAVE_RETRY_MS = 30_000
+/** Held while a session runs. Browsers put background tabs to sleep, but not one that holds a lock. */
+const AWAKE_LOCK = 'focusguard-running'
 /** How long another tab has to say that it already runs a session. */
 const OTHER_TAB_MS = 200
 
@@ -123,6 +126,7 @@ export function SessionEngineProvider({ children }: { children: ReactNode }) {
 
   const startSessionFn = useServerFn(startSession)
   const endSessionFn = useServerFn(endSession)
+  const saveProgressFn = useServerFn(saveProgress)
   const getProfileFn = useServerFn(getProfile)
 
   const profileQuery = useQuery({
@@ -373,6 +377,42 @@ export function SessionEngineProvider({ children }: { children: ReactNode }) {
     }
   }, [active, user, nowTs, resumes, idleSince, manualPause, pauseConfirmedAt])
 
+  useFreshBuild(!!active || starting || ending)
+
+  /* ---------------- staying awake, and known to the server ---------------- */
+
+  useEffect(() => {
+    if (!active || !navigator.locks) return
+    const release = new AbortController()
+    let done = () => {}
+    const held = new Promise<void>((resolve) => {
+      done = resolve
+    })
+    navigator.locks
+      .request(AWAKE_LOCK, { mode: 'shared', signal: release.signal }, () => held)
+      .catch(() => {}) // given up before it was granted
+    return () => {
+      release.abort()
+      done()
+    }
+  }, [active])
+
+  // Every minute, and at each pause or resume: if this computer never comes
+  // back, any other device can close the session with what it had counted.
+  const minute = Math.floor((focusSeconds + idleSeconds) / 60)
+  const paused = pauseConfirmedAt !== null
+  useEffect(() => {
+    if (!active || minute < 1) return
+    saveProgressFn({
+      data: {
+        id: active.id,
+        focus_seconds: Math.max(0, Math.floor(focusMsRef.current / 1000)),
+        idle_seconds: Math.max(0, Math.floor(idleMsRef.current / 1000)),
+        resumes_count: resumes,
+      },
+    }).catch(() => {}) // the next minute will do
+  }, [active, minute, paused, resumes, saveProgressFn])
+
   /* ---------------- saving, now or later ---------------- */
 
   const save = useCallback(
@@ -609,23 +649,25 @@ export function SessionEngineProvider({ children }: { children: ReactNode }) {
     }
     // Written down first, so that nothing that happens next can lose it.
     keepUnsaved(ended)
-    const result = await save(ended)
-    if (result === 'later') {
-      toast('Session closed. It will be saved as soon as the connection is back.')
-    } else {
-      toast(`Session saved, ${fmtDuration(ended.focus_seconds)} of focus`, 'success')
-    }
+    // Closed on screen at once: after a night asleep, the network may take a while.
     try {
       localStorage.removeItem(PERSIST_KEY)
     } catch {
       // best effort
     }
     channelRef.current?.postMessage({ type: 'ended', id: current.id })
+    activeRef.current = null
     setActive(null)
     resetSessionState()
-    void queryClient.invalidateQueries({ queryKey: ['sessions'] })
-    endingRef.current = false
     setEnding(false)
+    const result = await save(ended)
+    endingRef.current = false
+    if (result === 'later') {
+      toast('Session closed. It will be saved as soon as the connection is back.')
+    } else {
+      toast(`Session saved, ${fmtDuration(ended.focus_seconds)} of focus`, 'success')
+    }
+    void queryClient.invalidateQueries({ queryKey: ['sessions'] })
   }, [queryClient, resetSessionState, resumes, save, tick, toast, user])
 
   const handlePause = useCallback(() => {
@@ -641,6 +683,9 @@ export function SessionEngineProvider({ children }: { children: ReactNode }) {
 
   const handleResume = useCallback(() => {
     tick() // settle the pause up to this instant
+    // Too late to go on: this click may come before the page noticed it slept
+    const since = pauseConfirmedRef.current
+    if (since !== null && Date.now() - since >= MAX_PAUSE_SECONDS * 1000) return
     if (inGraceRef.current) {
       // Silently cancel the grace countdown — no resume is counted.
       setShowIdleModal(false)
@@ -660,19 +705,13 @@ export function SessionEngineProvider({ children }: { children: ReactNode }) {
 
   /* ---------------- auto-close after a 3h pause ---------------- */
 
-  // Guard against firing twice while the save is in flight; cleared as soon
-  // as the pause ends so a later pause can close the session in turn.
-  const autoClosedRef = useRef(false)
-
+  // Looked at on every tick, with no memory of an earlier try: as long as the
+  // session is open and the pause too long, it closes.
   useEffect(() => {
-    if (!active || pauseConfirmedAt === null) {
-      autoClosedRef.current = false
-      return
-    }
-    if (autoClosedRef.current) return
+    if (!active || !activeRef.current || pauseConfirmedAt === null) return
+    if (!user || endingRef.current) return // handleStop could not run: next tick
     const pausedMs = nowTs - pauseConfirmedAt
     if (pausedMs < MAX_PAUSE_SECONDS * 1000) return
-    autoClosedRef.current = true
 
     // Credit this pause up to the cap and no further: hours spent away after
     // the session should have closed are not the session's pause. Moving the
@@ -688,7 +727,7 @@ export function SessionEngineProvider({ children }: { children: ReactNode }) {
       `Paused for ${fmtDuration(MAX_PAUSE_SECONDS)}, session closed automatically.`,
     )
     void handleStop(excess)
-  }, [active, pauseConfirmedAt, nowTs, handleStop, toast])
+  }, [active, user, pauseConfirmedAt, nowTs, handleStop, toast])
 
   /* ---------------- keyboard shortcut: P ---------------- */
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  forgottenSince,
   ATTENTION_TIER_NICKNAMES,
   DEAD_AIR_TIER_NICKNAMES,
   HAUL_TIER_NICKNAMES,
@@ -386,5 +387,16 @@ describe('badges', () => {
     expect(weekHoursBadgeLevel(big, NOW)).toBe(5)
     // 8 days back is outside the window — this badge is calendar-based
     expect(weekHoursBadgeLevel([session('2026-07-03T08:00:00', h(36))], NOW)).toBe(0)
+  })
+})
+
+describe('forgottenSince', () => {
+  const now = new Date('2026-03-04T20:00:00Z').getTime()
+  const s = { started_at: '2026-03-04T10:00:00Z', focus_seconds: 3600, idle_seconds: 1800 }
+  it('closes at the last known moment, once three hours went by', () => {
+    expect(forgottenSince(s, now)).toBe(new Date('2026-03-04T11:30:00Z').getTime())
+  })
+  it('leaves a session that may still run alone', () => {
+    expect(forgottenSince({ ...s, focus_seconds: 7 * 3600 }, now)).toBeNull()
   })
 })
