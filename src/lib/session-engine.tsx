@@ -38,6 +38,8 @@ export const SLEEP_GAP_MS = 90_000
 /** After this long without an answer, a session is closed and saved later. */
 const SAVE_TIMEOUT_MS = 10_000
 const SAVE_RETRY_MS = 30_000
+/** How long another tab has to say that it already runs a session. */
+const OTHER_TAB_MS = 200
 
 const BASE_TITLE = 'FocusGuard, honest focus time'
 
@@ -95,6 +97,23 @@ export function useSessionEngine(): SessionEngine {
     throw new Error('useSessionEngine must be used within SessionEngineProvider')
   }
   return engine
+}
+
+function runsElsewhere(channel: BroadcastChannel | null): Promise<boolean> {
+  if (!channel) return Promise.resolve(false)
+  return new Promise((resolve) => {
+    const answer = (found: boolean) => {
+      clearTimeout(timer)
+      channel.removeEventListener('message', listen)
+      resolve(found)
+    }
+    const listen = (event: MessageEvent) => {
+      if ((event.data as { type?: string })?.type === 'alive') answer(true)
+    }
+    const timer = setTimeout(() => answer(false), OTHER_TAB_MS)
+    channel.addEventListener('message', listen)
+    channel.postMessage({ type: 'ping' })
+  })
 }
 
 export function SessionEngineProvider({ children }: { children: ReactNode }) {
@@ -536,6 +555,11 @@ export function SessionEngineProvider({ children }: { children: ReactNode }) {
     setStarting(true)
     unlockAudio()
     try {
+      // Two running sessions would overwrite each other's recovery copy.
+      if (await runsElsewhere(channelRef.current)) {
+        toast('A session is already running in another tab. End it there first.')
+        return
+      }
       if (idle.permissionRequired && !idle.permissionGranted) {
         await idle.requestPermission()
       }
