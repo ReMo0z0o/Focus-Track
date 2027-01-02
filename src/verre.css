@@ -252,3 +252,7 @@ html[data-theme=eco] .timer-clock .chf{-webkit-mask:none;mask:none}
 .demandes footer{display:flex;align-items:center;justify-content:space-between;gap:8px 28px;margin-top:16px;font-size:.9375rem;color:var(--text-muted)}.demandes footer a{color:var(--text);text-decoration:underline;text-underline-offset:3px}.demandes footer .lien{flex:none}
 @media(max-width:800px){.phrases{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){.demandes header{flex-wrap:wrap}.demandes .seg-control{flex:1 0 100%}.demandes .seg-control button{flex:1}.demandes footer{flex-direction:column;align-items:flex-start}}
+
+/* portraits of the filmed worlds: the picture fills the medal, without the enamel shine */
+.av-portrait img{width:100%;height:100%;border-radius:50%;object-fit:cover;user-select:none}.av-portrait .av-fond{display:none}.av-portrait .av-dome{background:radial-gradient(closest-side,transparent 82%,rgb(0 0 0/.4))}
+.av-portrait.locked{filter:grayscale(.8) brightness(.9)}

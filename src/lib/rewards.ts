@@ -500,6 +500,18 @@ export const AVATARS: AvatarDef[] = [
     condition: { kind: 'streak', days: 5 },
   },
   {
+    id: 'writer',
+    name: 'Hooded Writer',
+    tagline: 'Signs the wall, never the face.',
+    condition: { kind: 'concTier', tier: 3 },
+  },
+  {
+    id: 'kitsune',
+    name: 'Blossom Fox',
+    tagline: 'Two weeks under the cherry trees.',
+    condition: { kind: 'streak', days: 14 },
+  },
+  {
     id: 'astro',
     name: 'Astronaut',
     tagline: 'Deep focus, zero gravity.',
@@ -561,8 +573,8 @@ export const AVATARS: AvatarDef[] = [
   },
   {
     id: 'dragonling',
-    name: 'Dragonling',
-    tagline: 'The lair’s little guardian, mid-flap.',
+    name: 'Lair Dragon',
+    tagline: 'Keeper of the lava, breath held.',
     condition: { kind: 'concTier', tier: 5 },
   },
   {
