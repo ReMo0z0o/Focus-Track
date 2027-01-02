@@ -315,7 +315,7 @@ export const THEMES: ThemeDef[] = [
   {
     id: 'jungle',
     name: 'Deep Jungle',
-    tagline: 'Light through the canopy, and a monkey now and then.',
+    tagline: 'Light through the canopy, and you are not alone.',
     condition: { kind: 'sessions', count: 15 },
     preview: { accent: '#6fce4e', accentStrong: '#a4e87e', bg: '#0a120a', surface: '#13200f' },
     animated: true,
@@ -355,7 +355,7 @@ export const THEMES: ThemeDef[] = [
   {
     id: 'dragon',
     name: 'Dragon’s Lair',
-    tagline: 'A cave of lava, and the dragon that lives there.',
+    tagline: 'A cave of lava. Someone lives there.',
     // The rarest theme: a Diamond badge is not enough on its own — the
     // hoard only opens for an Inferno.
     condition: {

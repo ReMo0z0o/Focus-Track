@@ -167,17 +167,18 @@ export function Film({ theme }: { theme: string }) {
 
 const PREVIEW_REST_MS = 5_000
 
-/** The same world shown to a visitor of the home page: its best moment, again and again. */
+/** The same world shown to a visitor of the home page. */
 export function FilmPreview({ theme }: { theme: string }) {
   const scene = FILMS[theme]!.scenes[0]!
-  const clip = scene.visit ?? scene.loop!
+  // The quiet loop when there is one: who comes by stays a surprise for those who unlock the world
+  const clip = scene.loop ?? scene.visit!
   const ref = useRef<HTMLVideoElement>(null)
   useEffect(() => {
     const video = ref.current!
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
     let seen = false
     let timer = 0
-    const again = () => { timer = window.setTimeout(() => seen && void video.play().catch(() => {}), scene.visit ? PREVIEW_REST_MS : 0) }
+    const again = () => { timer = window.setTimeout(() => seen && void video.play().catch(() => {}), scene.loop ? 0 : PREVIEW_REST_MS) }
     const shown = () => video.classList.add('on')
     const watch = new IntersectionObserver(([entry]) => {
       seen = !!entry?.isIntersecting
@@ -200,7 +201,7 @@ export function FilmPreview({ theme }: { theme: string }) {
   return (
     <div className="film lp-film" aria-hidden="true">
       <img src={picture(scene.still)} alt="" loading="lazy" />
-      <video ref={ref} muted playsInline />
+      <video ref={ref} muted loop={!!scene.loop} playsInline />
       <div className="film-veil" />
     </div>
   )
