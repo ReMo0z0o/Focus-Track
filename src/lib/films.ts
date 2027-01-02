@@ -31,11 +31,11 @@ export const FILMS: Record<string, FilmWorld> = {
   },
   jungle: { everyMs: 5 * MINUTE, scenes: [{ still: 'jungle', loop: 'jungle-loop', visit: 'jungle-visit' }] },
   sakura: { everyMs: Infinity, scenes: [{ still: 'sakura', loop: 'sakura-loop' }] },
-  space: { everyMs: 3 * MINUTE, scenes: [{ still: 'space', loop: 'space-loop', visit: 'space-visit' }] },
+  space: { everyMs: 2 * MINUTE, scenes: [{ still: 'space', loop: 'space-loop', visit: 'space-visit' }] },
   fire: { everyMs: Infinity, scenes: [{ still: 'fire', loop: 'fire-loop' }] },
-  polar: { everyMs: 2 * MINUTE, scenes: [{ still: 'polar', loop: 'polar-loop', visit: 'polar-visit' }] },
+  polar: { everyMs: MINUTE, scenes: [{ still: 'polar', loop: 'polar-loop', visit: 'polar-visit' }] },
   future: { everyMs: 30 * MINUTE, scenes: [{ still: 'future', loop: 'future-loop', visit: 'future-visit' }] },
-  abyss: { everyMs: 10 * MINUTE, scenes: [{ still: 'abyss', loop: 'abyss-loop', visit: 'abyss-visit' }] },
+  abyss: { everyMs: 30 * MINUTE, scenes: [{ still: 'abyss', loop: 'abyss-loop', visit: 'abyss-visit' }] },
   dragon: { everyMs: 10 * MINUTE, scenes: [{ still: 'dragon', loop: 'dragon-loop', visit: 'dragon-visit' }] },
 }
 
