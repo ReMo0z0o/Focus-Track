@@ -15,10 +15,10 @@ export const Route = createFileRoute('/')({
 const WORLDS = [
   { id: 'street', name: 'Street Art', unlock: 'Gold in Attention Span', tint: '#ff9a5c', accent: '#ff7a2f' },
   { id: 'space', name: 'Deep Space', unlock: '40 sessions', tint: '#b3c4ff', accent: '#8fa8ff' },
-  { id: 'fire', name: 'Wildfire', unlock: 'a 3-day streak', tint: '#ff9054', accent: '#ff6b1f' },
-  { id: 'polar', name: 'Polar Night', unlock: 'Gold in Dead Air', tint: '#b9e6ff', accent: '#9fdcff' },
+  { id: 'fire', name: 'Fireside', unlock: 'a 3-day streak', tint: '#ffb26b', accent: '#ff8a2f' },
+  { id: 'polar', name: 'Polar Night', unlock: 'Gold in Dead Air', tint: '#a9f3db', accent: '#7fe6c4' },
   { id: 'sakura', name: 'Sakura Drift', unlock: 'a 14-day streak', tint: '#ffb6d0', accent: '#ff9ec0' },
-  { id: 'future', name: 'Neon Future', unlock: 'a 7-day streak', tint: '#5ff0f5', accent: '#22e0e8' },
+  { id: 'future', name: 'Neon Future', unlock: 'a 7-day streak', tint: '#7df3fa', accent: '#27e3ee' },
   { id: 'dragon', name: 'Dragon’s Lair', unlock: 'a Diamond badge and Inferno', tint: '#ff8a7e', accent: '#ff5346' },
   { id: 'abyss', name: 'The Abyss', unlock: '25 sessions', tint: '#5fe3dc', accent: '#38c8c2' },
   { id: 'jungle', name: 'Deep Jungle', unlock: '15 sessions', tint: '#8fe36c', accent: '#6fce4e' },

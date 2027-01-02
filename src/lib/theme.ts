@@ -1,3 +1,4 @@
+import { FILMS } from '@/lib/films'
 import { DEFAULT_THEME, THEME_IDS } from '@/lib/rewards'
 
 const STORAGE_KEY = 'focusguard.theme'
@@ -5,7 +6,8 @@ const STORAGE_KEY = 'focusguard.theme'
 /**
  * Apply a color theme by stamping `data-theme` on <html> and remembering it
  * in localStorage so the next page load paints correctly before the profile
- * arrives (see the inline boot script in __root.tsx).
+ * arrives (see the inline boot script in __root.tsx). Filmed worlds also get
+ * `data-film`, which dresses the interface in materials (matieres.css).
  */
 export function applyTheme(themeId: string): void {
   if (typeof document === 'undefined') return
@@ -15,6 +17,7 @@ export function applyTheme(themeId: string): void {
   } else {
     document.documentElement.dataset.theme = id
   }
+  document.documentElement.toggleAttribute('data-film', id in FILMS)
   try {
     localStorage.setItem(STORAGE_KEY, id)
   } catch {
@@ -28,4 +31,6 @@ export function applyTheme(themeId: string): void {
  */
 export const THEME_BOOT_SCRIPT = `try{var t=localStorage.getItem(${JSON.stringify(
   STORAGE_KEY,
-)});if(t&&t!=='${DEFAULT_THEME}')document.documentElement.dataset.theme=t}catch(e){}`
+)}),d=document.documentElement;if(t&&t!=='${DEFAULT_THEME}')d.dataset.theme=t;if(${JSON.stringify(
+  Object.keys(FILMS),
+)}.includes(t))d.dataset.film=''}catch(e){}`

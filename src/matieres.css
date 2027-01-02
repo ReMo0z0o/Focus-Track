@@ -8,6 +8,12 @@
 @font-face{font-family:'Shippori Mincho';src:url('/fonts/shippori-mincho-400-latin.woff2') format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:'Shippori Mincho';src:url('/fonts/shippori-mincho-600-latin.woff2') format('woff2');font-weight:600;font-display:swap}
 @font-face{font-family:'Cinzel';src:url('/fonts/cinzel-latin.woff2') format('woff2');font-weight:400 900;font-display:swap}
+@font-face{font-family:'Exo 2';src:url('/fonts/exo-2-latin.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Fraunces';src:url('/fonts/fraunces-latin.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Jost';src:url('/fonts/jost-latin.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Baloo 2';src:url('/fonts/baloo-2-latin.woff2') format('woff2');font-weight:400 800;font-display:swap}
+@font-face{font-family:'Chakra Petch';src:url('/fonts/chakra-petch-300-latin.woff2') format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:'Chakra Petch';src:url('/fonts/chakra-petch-600-latin.woff2') format('woff2');font-weight:600;font-display:swap}
 
 /* ---- the film ---- */
 .film{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:var(--bg)}
@@ -19,35 +25,37 @@
 html:not([data-page=app]) .film-veil{background:rgb(0 0 0/.58)}
 html[data-etat=pause] .film{filter:saturate(.3) brightness(.66)}
 .film-night{background:#000;opacity:0}
-/* The clock makes room for the writer, then comes back */
+/* The clock makes room for the visitor, then comes back */
 .timer-clock{transform-origin:50% 0}
-html[data-theme=street] .timer-clock{transition:opacity .8s,filter .8s,transform .9s var(--doux)}
-html[data-visit=street] .timer-clock{transform:scale(.42)}
+html:is([data-theme=street],[data-theme=future],[data-theme=abyss]) .timer-clock{transition:opacity .8s,filter .8s,transform .9s var(--doux)}
+html:is([data-visit=street],[data-visit=abyss]) .timer-clock{transform:scale(.42)}
+/* The dragon of light takes the sky: the clock waits below */
+html[data-theme=future] .timer-clock{transform-origin:50% 100%}html[data-visit=future] .timer-clock{transform:scale(.42)}
 
-/* ---- common to the four materials ---- */
-html:root:is([data-theme=street],[data-theme=jungle],[data-theme=sakura],[data-theme=dragon]):not([data-page=home]){--panel-bg:var(--teinte);--panel-bg-solid:var(--teinte);--text:#fbf8f2;--text-muted:#d8d2c6;--text-faint:#b9b2a5}
-html:is([data-theme=street],[data-theme=jungle],[data-theme=sakura],[data-theme=dragon]):not([data-page=home]) :is(.verre,.card,.modal,.tile-grid,.toast,.seg-control,[data-verre]){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-html:is([data-theme=street],[data-theme=jungle],[data-theme=sakura],[data-theme=dragon]):not([data-page=home]) :is(.verre,.card,.modal,.tile-grid,.theme-card)::before{display:none}
-html:is([data-theme=street],[data-theme=jungle],[data-theme=sakura],[data-theme=dragon]):not([data-page=home]) :is(.card,.modal,.tile-grid,.toast,.piece,.confirme,.plateau){background:var(--mat) center/cover,var(--teinte)!important;border-radius:var(--coin)!important;box-shadow:var(--tranche),0 14px 34px rgb(0 0 0/.5)!important}
-html:is([data-theme=street],[data-theme=jungle],[data-theme=sakura],[data-theme=dragon]):not([data-page=home]) :is(.main-nav,.grade-badge,.header-id,.sortie,.mini-timer,.sujet,.seg-control){background:var(--teinte)!important;border-radius:var(--coin-s)!important;box-shadow:var(--tranche)!important}
-html:is([data-theme=street],[data-theme=jungle],[data-theme=sakura],[data-theme=dragon]):not([data-page=home]) :is(.pouce,.main-nav a,.seg-control button){border-radius:var(--coin-xs)!important}
-html:is([data-theme=street],[data-theme=jungle],[data-theme=sakura],[data-theme=dragon]):not([data-page=home]) :is(.pouce,.seg-control button.active){background:var(--choisi);box-shadow:none}
-html:is([data-theme=street],[data-theme=jungle],[data-theme=sakura],[data-theme=dragon]):not([data-page=home]) .btn{border-radius:var(--coin-s)!important;box-shadow:none!important}
-html:is([data-theme=street],[data-theme=jungle],[data-theme=sakura],[data-theme=dragon]):not([data-page=home]) .btn-primary{box-shadow:0 6px 18px rgb(0 0 0/.4)!important}
-html:is([data-theme=street],[data-theme=jungle],[data-theme=sakura],[data-theme=dragon]):not([data-page=home]) :is(.theme-card,.avatar-card,.session-row,.friend-row,.grade-card,.streak-card,.medal-card){border-radius:var(--coin)!important}
-html:is([data-theme=street],[data-theme=jungle],[data-theme=sakura],[data-theme=dragon]):not([data-page=home]) .status-chip{background:rgb(0 0 0/.5)!important;min-height:44px;padding:0 16px;border-radius:var(--coin-s)}
-html:is([data-theme=street],[data-theme=jungle],[data-theme=sakura],[data-theme=dragon]):not([data-page=home]) :is(.modal,.plateau,.main-nav,.toast,.card){--teinte:var(--plein)}
+/* ---- common to all the materials ---- */
+html:root[data-film]:not([data-page=home]){--panel-bg:var(--teinte);--panel-bg-solid:var(--teinte);--text:#fbf8f2;--text-muted:#d8d2c6;--text-faint:#b9b2a5}
+html[data-film]:not([data-page=home]) :is(.verre,.card,.modal,.tile-grid,.toast,.seg-control,[data-verre]){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-film]:not([data-page=home]) :is(.verre,.card,.modal,.tile-grid,.theme-card)::before{display:none}
+html[data-film]:not([data-page=home]) :is(.card,.modal,.tile-grid,.toast,.piece,.confirme,.plateau){background:var(--mat) center/cover,var(--teinte)!important;border-radius:var(--coin)!important;box-shadow:var(--tranche),0 14px 34px rgb(0 0 0/.5)!important}
+html[data-film]:not([data-page=home]) :is(.main-nav,.grade-badge,.header-id,.sortie,.mini-timer,.sujet,.seg-control){background:var(--teinte)!important;border-radius:var(--coin-s)!important;box-shadow:var(--tranche)!important}
+html[data-film]:not([data-page=home]) :is(.pouce,.main-nav a,.seg-control button){border-radius:var(--coin-xs)!important}
+html[data-film]:not([data-page=home]) :is(.pouce,.seg-control button.active){background:var(--choisi);box-shadow:none}
+html[data-film]:not([data-page=home]) .btn{border-radius:var(--coin-s)!important;box-shadow:none!important}
+html[data-film]:not([data-page=home]) .btn-primary{box-shadow:0 6px 18px rgb(0 0 0/.4)!important}
+html[data-film]:not([data-page=home]) :is(.theme-card,.avatar-card,.session-row,.friend-row,.grade-card,.streak-card,.medal-card){border-radius:var(--coin)!important}
+html[data-film]:not([data-page=home]) .status-chip{background:rgb(0 0 0/.5)!important;min-height:44px;padding:0 16px;border-radius:var(--coin-s)}
+html[data-film]:not([data-page=home]) :is(.modal,.plateau,.main-nav,.toast,.card){--teinte:var(--plein)}
 /* A tall card would stretch the material: it shows at the top, then gives way to its plain colour */
-html:is([data-theme=street],[data-theme=jungle],[data-theme=sakura],[data-theme=dragon]):not([data-page=home]) .card{background:linear-gradient(transparent 240px,var(--plein) 600px),linear-gradient(rgb(0 0 0/.26),rgb(0 0 0/.26)),var(--mat) 50% 0/max(100%,1000px) auto no-repeat,var(--plein)!important}
-html:is([data-theme=street],[data-theme=jungle],[data-theme=sakura],[data-theme=dragon]):not([data-page=home]) :is(.demande,.rg,.chercher .input){border-radius:var(--coin)!important}
-html:is([data-theme=street],[data-theme=jungle],[data-theme=sakura],[data-theme=dragon]):not([data-page=home]) .modal p{text-wrap:balance}
+html[data-film]:not([data-page=home]) .card{background:linear-gradient(transparent 240px,var(--plein) 600px),linear-gradient(rgb(0 0 0/.26),rgb(0 0 0/.26)),var(--mat) 50% 0/max(100%,1000px) auto no-repeat,var(--plein)!important}
+html[data-film]:not([data-page=home]) :is(.demande,.rg,.chercher .input){border-radius:var(--coin)!important}
+html[data-film]:not([data-page=home]) .modal p{text-wrap:balance}
 /* round controls */
-html:is([data-theme=street],[data-theme=jungle],[data-theme=sakura],[data-theme=dragon]):not([data-page=home]) .rond:not(.principal) i{background:var(--mat) center/cover,var(--teinte)!important;border-radius:var(--rond)!important;box-shadow:var(--tranche),0 8px 20px rgb(0 0 0/.5)!important}
-html:is([data-theme=street],[data-theme=jungle],[data-theme=sakura],[data-theme=dragon]):not([data-page=home]) .rond:not(.principal):hover i{filter:brightness(1.35)}
-html:is([data-theme=street],[data-theme=jungle],[data-theme=sakura],[data-theme=dragon]):not([data-page=home]) .rond.principal i{background:none!important;box-shadow:none!important;filter:none}
-html:is([data-theme=street],[data-theme=jungle],[data-theme=sakura],[data-theme=dragon]):not([data-page=home]) .rond.principal em{width:118px;height:118px;color:var(--encre);background:var(--bouton) center/100%;box-shadow:0 10px 30px rgb(0 0 0/.65)}
-html:is([data-theme=street],[data-theme=jungle],[data-theme=sakura],[data-theme=dragon]):not([data-page=home]) .barres i{border-radius:var(--barre)}
-@media(max-height:780px) and (min-width:1001px){html:is([data-theme=street],[data-theme=jungle],[data-theme=sakura],[data-theme=dragon]):not([data-page=home]) .rond.principal em{width:100px;height:100px}}
+html[data-film]:not([data-page=home]) .rond:not(.principal) i{background:var(--mat) center/cover,var(--teinte)!important;border-radius:var(--rond)!important;box-shadow:var(--tranche),0 8px 20px rgb(0 0 0/.5)!important}
+html[data-film]:not([data-page=home]) .rond:not(.principal):hover i{filter:brightness(1.35)}
+html[data-film]:not([data-page=home]) .rond.principal i{background:none!important;box-shadow:none!important;filter:none}
+html[data-film]:not([data-page=home]) .rond.principal em{width:118px;height:118px;color:var(--encre);background:var(--bouton) center/100%;box-shadow:0 10px 30px rgb(0 0 0/.65)}
+html[data-film]:not([data-page=home]) .barres i{border-radius:var(--barre)}
+@media(max-height:780px) and (min-width:1001px){html[data-film]:not([data-page=home]) .rond.principal em{width:100px;height:100px}}
 
 /* ---- Street Art: pasted posters, marker, black tape, a spray can cap ---- */
 html:root[data-theme=street]{--plein:#161412;--mat:none;--teinte:var(--plein);--tranche:inset 0 0 0 1px rgb(255 255 255/.07);--coin:6px;--coin-s:5px;--coin-xs:3px;--rond:8px;--barre:0;--choisi:var(--accent);--bouton:url(/fg/mat/paper-button.webp);--encre:#1d0f05;--titre:'Permanent Marker','Hanken Grotesk',cursive}
@@ -86,9 +94,55 @@ html[data-theme=dragon]:not([data-page=home]) :is(.main-nav a,.btn,.grade-badge 
 html[data-theme=dragon]:not([data-page=home]) .timer-clock{font-weight:500;color:#fff3e2!important;text-shadow:0 0 8px rgb(26 5 0/.9),0 3px 24px rgb(26 5 0/.95),0 0 60px rgb(26 5 0/.7)}html[data-theme=dragon] .timer-clock .chf{width:.68em}
 html[data-theme=dragon]:not([data-page=home]) .barres .ok i{background:linear-gradient(#ffb04d,#e23c12)}
 
+/* ---- Deep Space: instrument panel in dark titanium ---- */
+html:root[data-theme=space]{--pause:#f0b894;--plein:#12141f;--mat:linear-gradient(160deg,#272c3f,#141621 55%,#0e0f19);--teinte:var(--plein);--tranche:inset 0 1px #6b7390,inset 0 0 0 1px #363d56;--coin:16px 5px 16px 5px;--coin-s:8px;--coin-xs:6px;--rond:50%;--barre:2px;--choisi:#3a4180;--bouton:url(/fg/mat/titanium-button.webp);--encre:#f3f1ff;--titre:'Exo 2','Hanken Grotesk',sans-serif}
+html[data-theme=space]:not([data-page=home]) :is(.timer-clock,.page-title,.card-title,.brand,.piece,.piece h2,.modal h2,.main-nav a,.btn,.status-chip,.grade-badge .gb-name,.seg-control button,.rond,.tile-value,.mini-timer){font-family:var(--titre)!important;letter-spacing:0!important}
+html[data-theme=space]:not([data-page=home]) .timer-clock{font-weight:200}html[data-theme=space] .timer-clock .chf{width:0.62em}
+html[data-theme=space]:not([data-page=home]) .barres .ok i{background:linear-gradient(#c5ceff,#6a63d8)}
+
+/* ---- Fireside: charred wood, cast iron ---- */
+html:root[data-theme=fire]{--plein:#170b05;--mat:url(/fg/mat/charred.webp);--teinte:var(--plein);--tranche:inset 0 0 0 1.5px rgb(150 94 52/.5);--coin:8px;--coin-s:7px;--coin-xs:5px;--rond:8px;--barre:4px 4px 0 0;--choisi:#5f2e0f;--bouton:url(/fg/mat/iron-button.webp);--encre:#fff0d6;--titre:'Fraunces','Hanken Grotesk',serif}
+html[data-theme=fire]:not([data-page=home]) :is(.timer-clock,.page-title,.card-title,.brand,.piece,.piece h2,.modal h2,.main-nav a,.btn,.status-chip,.grade-badge .gb-name,.seg-control button,.rond,.tile-value,.mini-timer){font-family:var(--titre)!important;letter-spacing:0!important}
+html[data-theme=fire]:not([data-page=home]) .timer-clock{font-weight:300}html[data-theme=fire] .timer-clock .chf{width:0.7em}
+html[data-theme=fire]:not([data-page=home]) .timer-clock{color:#fff0dc!important;text-shadow:0 0 8px rgb(20 6 0/.9),0 3px 26px rgb(20 6 0/.95),0 0 60px rgb(20 6 0/.8)}
+html[data-theme=fire]:not([data-page=home]) .barres .ok i{background:linear-gradient(#ffc878,#e8591a)}
+
+/* ---- Polar Night: dark ice ---- */
+html:root[data-theme=polar]{--plein:#091319;--mat:linear-gradient(170deg,#16303a,#0a161d 60%);--teinte:var(--plein);--tranche:inset 0 1px rgb(178 240 232/.42),inset 0 0 0 1px rgb(111 179 176/.22);--coin:22px;--coin-s:22px;--coin-xs:18px;--rond:50%;--barre:9px;--choisi:#1d4b50;--bouton:url(/fg/mat/ice-button.webp);--encre:#f2ffff;--titre:'Jost','Hanken Grotesk',sans-serif}
+html[data-theme=polar]:not([data-page=home]) :is(.timer-clock,.page-title,.card-title,.brand,.piece,.piece h2,.modal h2,.main-nav a,.btn,.status-chip,.grade-badge .gb-name,.seg-control button,.rond,.tile-value,.mini-timer){font-family:var(--titre)!important;letter-spacing:0!important}
+html[data-theme=polar]:not([data-page=home]) .timer-clock{font-weight:200}html[data-theme=polar] .timer-clock .chf{width:0.62em}
+html[data-theme=polar]:not([data-page=home]) .barres .ok i{background:linear-gradient(#a9ffd9,#3f9fb5)}
+
+/* ---- Neon Future: Chongqing, black lacquer, neon tubes and window lattice ---- */
+html:root[data-theme=future]{--plein:#0b0a1c;--treillis:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='132' height='132' fill='none' stroke='%2327e3ee' stroke-width='1.6' stroke-opacity='.75'%3E%3Cpath d='M0 12h120v120M24 12v24h72v72h24M48 36v24h24v24h24M24 12h0M72 12v24M120 60H96M48 12v24M120 84H96'/%3E%3C/svg%3E");--treillis-doux:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='132' height='132' fill='none' stroke='%2327e3ee' stroke-width='1.6' stroke-opacity='.28'%3E%3Cpath d='M0 12h120v120M24 12v24h72v72h24M48 36v24h24v24h24M24 12h0M72 12v24M120 60H96M48 12v24M120 84H96'/%3E%3C/svg%3E");--mat:linear-gradient(160deg,#17153a,#0b0a1c 58%);--teinte:var(--plein);--tranche:0 0 22px -6px rgb(39 227 238/.55);--coin:4px 20px 4px 20px;--coin-s:3px 13px 3px 13px;--coin-xs:2px 10px 2px 10px;--rond:4px 16px 4px 16px;--barre:2px;--choisi:rgb(39 227 238/.16);--bouton:url(/fg/mat/neon-button.webp);--encre:#eafdff;--titre:'Chakra Petch','Hanken Grotesk',sans-serif}
+html[data-theme=future]:not([data-page=home]) :is(.timer-clock,.page-title,.card-title,.brand,.piece,.piece h2,.modal h2,.main-nav a,.btn,.status-chip,.grade-badge .gb-name,.seg-control button,.rond,.tile-value,.mini-timer){font-family:var(--titre)!important;letter-spacing:0!important}
+html[data-theme=future]:not([data-page=home]) .timer-clock{font-weight:300}html[data-theme=future] .timer-clock .chf{width:0.64em}
+html[data-theme=future]:not([data-page=home]) :is(.main-nav a,.btn,.status-chip,.grade-badge .gb-name,.seg-control button,.rond,.card-title,.piece h2,.piece strong,.tile-value,.brand,.mini-timer){font-weight:600}
+/* lit like a tube */
+html[data-theme=future]:not([data-page=home]) .timer-clock{color:#effdff!important;text-shadow:0 0 5px rgb(143 246 251/.9),0 0 22px rgb(39 227 238/.75),0 0 54px rgb(192 38 211/.6)}
+html[data-theme=future]:not([data-page=home]) .timer-clock .sep-t i{box-shadow:0 0 12px #27e3ee,0 0 30px rgb(192 38 211/.8)}
+html[data-theme=future]:not([data-page=home]) .page-title{text-shadow:0 0 22px rgb(39 227 238/.55)}
+/* two neon tubes run along opposite corners */
+html[data-theme=future]:not([data-page=home]) :is(.verre,.card,.modal,.tile-grid)::before{display:block;background:linear-gradient(118deg,#27e3ee,rgb(39 227 238/.18) 30%,rgb(255 63 164/.18) 68%,#ff3fa4)}
+html[data-theme=future]:not([data-page=home]) .rond.principal i::before{display:none}
+html[data-theme=future]:not([data-page=home]) .piece{background:var(--treillis) 100% 0/76px no-repeat,var(--mat)!important}html[data-theme=future]:not([data-page=home]) .card{background:var(--treillis-doux) 100% 0/76px no-repeat,var(--mat)!important}html[data-theme=future]:not([data-page=home]) :is(.piece,.card){--tranche:0 0 30px -8px rgb(39 227 238/.5)}
+html[data-theme=future]:not([data-page=home]) :is(.pouce,.seg-control button.active){box-shadow:inset 0 0 0 1.5px #27e3ee,0 0 16px -2px rgb(39 227 238/.7)}html[data-theme=future]:not([data-page=home]) :is(.main-nav a.active,.seg-control button.active){color:#b6fbff!important}
+html[data-theme=future]:not([data-page=home]) .btn-primary{background:linear-gradient(96deg,#27e3ee,#8d9bff 55%,#ff6ab8)!important;color:#0a0720!important;box-shadow:0 0 24px -4px rgb(39 227 238/.7)!important}
+html[data-theme=future]:not([data-page=home]) :is(.avatar-card,.theme-card) .btn-primary{background:rgb(39 227 238/.12)!important;color:#b6fbff!important;box-shadow:inset 0 0 0 1px rgb(39 227 238/.5)!important}
+html[data-theme=future]:not([data-page=home]) .barres .ok i{background:linear-gradient(#7df3fa,#6d5cff 60%,#ff3fa4);box-shadow:0 0 14px -3px #27e3ee}html[data-theme=future]:not([data-page=home]) .piece h2{color:#9ff3f8}
+
+/* ---- The Abyss: painted shell, coral edge ---- */
+html:root[data-theme=abyss]{--plein:#072a39;--mat:radial-gradient(120% 140% at 20% 0,#125263,#072a39 70%);--teinte:var(--plein);--tranche:0 0 0 2px #04202c,inset 0 0 0 2px #e79a96;--coin:26px 18px 28px 20px;--coin-s:20px;--coin-xs:15px;--rond:50%;--barre:10px;--choisi:#1b7f84;--bouton:url(/fg/mat/shell-button.webp);--encre:#0b3a45;--titre:'Baloo 2','Hanken Grotesk',sans-serif}
+html[data-theme=abyss]:not([data-page=home]) :is(.timer-clock,.page-title,.card-title,.brand,.piece,.piece h2,.modal h2,.main-nav a,.btn,.status-chip,.grade-badge .gb-name,.seg-control button,.rond,.tile-value,.mini-timer){font-family:var(--titre)!important;letter-spacing:0!important}
+html[data-theme=abyss]:not([data-page=home]) .timer-clock{font-weight:500}html[data-theme=abyss] .timer-clock .chf{width:0.6em}
+html[data-theme=abyss]:not([data-page=home]) :is(.main-nav a,.btn,.rond,.seg-control button,.piece h2,.card-title){font-weight:600}
+html[data-theme=abyss]:not([data-page=home]) .barres .ok i{background:linear-gradient(#8ff5df,#2a9fa8)}
+
 @media(max-width:760px){
 .film>:is(img,video){object-position:50% 50%}
-html:is([data-theme=street],[data-theme=jungle],[data-theme=sakura],[data-theme=dragon]):not([data-page=home]) .main-nav a{font-size:.78rem}
+html[data-film]:not([data-page=home]) .main-nav a{font-size:.78rem}
+/* wider digits than the usual face: an hour and more still fits */
+html[data-film]:not([data-page=home]) .timer-clock{font-size:min(30vw,24vh)}html[data-film]:not([data-page=home]) .timer-clock.long{font-size:min(19.5vw,20vh)}
 }
 
 /* On a phone the whole piece stays in view, above the clock */
@@ -101,5 +155,6 @@ html[data-visit=street] .timer-clock{transform:none}
 .film.lp-film{position:absolute}html[data-page=home] .lp-film .film-veil{background:radial-gradient(60% 55% at 12% 22%,rgb(0 0 0/.62),transparent),linear-gradient(rgb(0 0 0/.45),transparent 40%,transparent 60%,rgb(0 0 0/.5))}
 
 /* Taller digits: kept inside the window each one rolls in */
+html[data-theme=abyss]:not([data-page=home]) .timer-clock .chf i{font-size:1.08em;height:calc(1em/1.08);line-height:calc(1/1.08 + .12)}
 html[data-theme=street]:not([data-page=home]) .timer-clock .chf i{font-size:.84em;height:calc(1em/.84);line-height:calc(1/.84 - .06)}
-html[data-theme=sakura]:not([data-page=home]) .timer-clock .chf i{font-size:.9em;height:calc(1em/.9);line-height:calc(1/.9 - .05)}
+html:is([data-theme=sakura],[data-theme=space]):not([data-page=home]) .timer-clock .chf i{font-size:.9em;height:calc(1em/.9);line-height:calc(1/.9 - .05)}

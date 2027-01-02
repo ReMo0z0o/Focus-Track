@@ -93,9 +93,6 @@ html:not([data-page=app]) .page{padding-top:26px}.page-title{font-size:2.5rem}.c
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:760px){.main-nav[data-verre]{--teinte:rgb(11 12 16/.62);backdrop-filter:var(--lentille,blur(0)) blur(14px) saturate(1.3)}}
 
-/* ---- décors calculés : seules les créatures restent dessinées par l'app ---- */
-.tb-abyss>:is(.tb-ray,.tb-abyss-floor,.tb-rockline){display:none!important}
-.tb-abyss{filter:saturate(.85) brightness(.92)}html[data-etat=pause] .theme-backdrop{filter:brightness(.8) saturate(.3)}
 .embleme{display:block;flex:none;object-fit:contain;user-select:none}
 
 /* ---- avatars : médaillon émaillé, cerclé de métal ---- */
@@ -176,11 +173,6 @@ body:has(.bilan) .toast-stack{display:none}
 canvas[data-vivant]{background-image:none!important}
 /* avant le décor animé, ou s'il ne charge pas */
 #ciel{background:var(--bg) center/cover}
-[data-theme=abyss] #ciel{background-image:url(/fg/abyss.webp)}
-[data-theme=fire] #ciel{background-image:url(/fg/fire.webp)}
-[data-theme=future] #ciel{background-image:url(/fg/future.webp)}
-[data-theme=polar] #ciel{background-image:url(/fg/polar.webp)}
-[data-theme=space] #ciel{background-image:url(/fg/space.webp)}
 [data-theme=storm] #ciel{background-image:url(/fg/storm.webp)}
 
 /* ---- what the time is for ---- */

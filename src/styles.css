@@ -2026,10 +2026,10 @@ input, select {
 /* ---- animated worlds (paired with a ThemeBackdrop scene) ---- */
 
 :root[data-theme='fire'] {
-  --accent: #ff6b1f;
-  --accent-strong: #ff9c54;
+  --accent: #ff8a2f;
+  --accent-strong: #ffb26b;
   --accent-ink: #2b1000;
-  --bg: #130a06;
+  --bg: #0b0502;
   --bg-raise: #180d08;
   --surface: #1e130e;
   --surface-2: #251913;
@@ -2046,10 +2046,10 @@ input, select {
 }
 
 :root[data-theme='polar'] {
-  --accent: #9fdcff;
-  --accent-strong: #d3f0ff;
-  --accent-ink: #06222f;
-  --bg: #080e16;
+  --accent: #7fe6c4;
+  --accent-strong: #b9f7e1;
+  --accent-ink: #04241d;
+  --bg: #050b10;
   --bg-raise: #0c131d;
   --surface: #101b28;
   --surface-2: #152233;
@@ -2086,10 +2086,10 @@ input, select {
 }
 
 :root[data-theme='future'] {
-  --accent: #22e0e8;
-  --accent-strong: #7ff5f9;
-  --accent-ink: #04262a;
-  --bg: #060b12;
+  --accent: #27e3ee;
+  --accent-strong: #8ff6fb;
+  --accent-ink: #04142a;
+  --bg: #080818;
   --bg-raise: #0a1119;
   --surface: #0c1520;
   --surface-2: #111d2b;
@@ -2177,15 +2177,12 @@ input, select {
 .av-flame { --av-a: #ff8a4d; --av-b: #a33d12; }
 .av-owl { --av-a: #7f96c9; --av-b: #2c3a63; }
 .av-hourglass { --av-a: #c9a25e; --av-b: #5f4517; }
-.av-phoenix { --av-a: #ff7a59; --av-b: #7d1f0e; }
 .av-diamond { --av-a: #8ad2ff; --av-b: #275a80; }
 .av-keeper { --av-a: #ffd98a; --av-b: #7a5a1a; }
 .av-cat { --av-a: #8a93c9; --av-b: #39406e; }
 .av-frog { --av-a: #a8e06b; --av-b: #42761f; }
 .av-bunny { --av-a: #f4b0d4; --av-b: #7e3f66; }
-.av-astro { --av-a: #8fa8ff; --av-b: #2b3a80; }
 .av-panda { --av-a: #7fd1a8; --av-b: #276b4a; }
-.av-penguin { --av-a: #9fd6ff; --av-b: #2e5d8a; }
 .av-wizard { --av-a: #b493f5; --av-b: #43307e; }
 .av-monk { --av-a: #ffd58f; --av-b: #8a5a1c; }
 .av-ninja { --av-a: #8a97b8; --av-b: #323c5c; }
@@ -2194,7 +2191,7 @@ input, select {
 .av-knight { --av-a: #7d89a8; --av-b: #2c3550; }
 .av-whale { --av-a: #7fb9e6; --av-b: #24507c; }
 .av-sloth { --av-a: #c9a880; --av-b: #5f4a32; }
-.av-polarbear { --av-a: #9cd3e8; --av-b: #2c5a78; }
+.av-penguin { --av-a: #9fd6ff; --av-b: #2e5d8a; }
 
 /* ---------- avatar micro-animations ---------- */
 
@@ -2911,207 +2908,16 @@ input, select {
 /* The global reduced-motion rule ends every animation instantly, which
    would leave fall/sweep particles frozen at their base (top-edge) spot —
    hide them and keep only the static ambiance layers. */
-@media (prefers-reduced-motion: reduce) {
-  .tb-snow,
-  .tb-flake,
-  .tb-wisp,
-  .tb-scanline,
-  .tb-shooting,
-  .tb-rain,
-  .tb-bubble,
-  .tb-fish,
-  .tb-comet,
-  .tb-prey,
-  .tb-vent-ember {
-    display: none;
-  }
-
-  /* the breath loop writes display inline while it runs */
-}
 
 /* Weaker mobile GPUs: shrink the expensive blur radii. */
-@media (max-width: 640px) {
-  .tb-nebula {
-    filter: blur(38px);
-  }
-
-  .tb-aurora {
-    filter: blur(28px);
-  }
-
-  .tb-storm-cloud {
-    filter: blur(24px);
-  }
-
-  /* narrow screens: one smaller tree is enough of a frame */
-
-  /* narrow screens: shrink the seafloor garden so it doesn't crowd */
-  .tb-coral { transform: scale(calc(var(--cs, 1) * 0.72)) scaleX(var(--cf, 1)); }
-  .tb-anemone { transform: scale(calc(var(--cs, 1) * 0.72)); }
-  .tb-vent { width: 108px; height: 86px; }
-
-  /* the warehouse has its own mobile block, declared after its layers
-     so equal-specificity rules land on the right side of the cascade */
-}
 
 /* ---------------- deep space ---------------- */
 
-.tb-nebula {
-  width: 55vw;
-  height: 55vw;
-  border-radius: 50%;
-  filter: blur(60px);
-}
-
-.tb-nebula-1 {
-  top: -18%;
-  left: -12%;
-  background: radial-gradient(circle at 40% 40%, rgba(122, 100, 255, 0.3), rgba(64, 42, 160, 0.12) 55%, transparent 70%);
-  animation: tb-drift 26s ease-in-out infinite alternate;
-}
-
-.tb-nebula-2 {
-  bottom: -22%;
-  right: -15%;
-  background: radial-gradient(circle at 60% 60%, rgba(84, 160, 255, 0.22), rgba(150, 64, 220, 0.1) 55%, transparent 70%);
-  animation: tb-drift 32s ease-in-out infinite alternate-reverse;
-}
-
-@keyframes tb-drift {
-  from { transform: translate3d(0, 0, 0) scale(1); }
-  to { transform: translate3d(6vw, 4vh, 0) scale(1.15); }
-}
-
-.tb-star {
-  border-radius: 50%;
-  background: #eaf2ff;
-  opacity: 0.25;
-  animation-name: tb-twinkle;
-  animation-timing-function: ease-in-out;
-  animation-iteration-count: infinite;
-}
-
-.tb-star.big {
-  box-shadow: 0 0 8px 2px rgba(170, 200, 255, 0.65);
-}
-
-@keyframes tb-twinkle {
-  0%, 100% { opacity: 0.15; transform: scale(0.8); }
-  50% { opacity: 0.95; transform: scale(1.15); }
-}
-
-.tb-shooting {
-  left: 105%;
-  width: 130px;
-  height: 2px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, transparent, #cfe1ff 60%, #ffffff);
-  opacity: 0;
-  animation-name: tb-shoot;
-  animation-timing-function: ease-in;
-  animation-iteration-count: infinite;
-}
-
-@keyframes tb-shoot {
-  0% { transform: translate3d(0, 0, 0) rotate(-24deg); opacity: 0; }
-  3% { opacity: 0.9; }
-  9%, 100% { transform: translate3d(-120vw, 46vh, 0) rotate(-24deg); opacity: 0; }
-}
-
 /* ---------------- polar night ---------------- */
 
-.tb-aurora {
-  top: -20%;
-  height: 70%;
-  width: 45%;
-  filter: blur(46px);
-}
-
-.tb-aurora-1 {
-  left: 6%;
-  background: linear-gradient(180deg, rgba(80, 255, 190, 0.45), rgba(60, 160, 255, 0.16) 60%, transparent);
-  animation: tb-aurora 13s ease-in-out infinite alternate;
-}
-
-.tb-aurora-2 {
-  left: 45%;
-  background: linear-gradient(180deg, rgba(120, 130, 255, 0.4), rgba(90, 220, 255, 0.16) 55%, transparent);
-  animation: tb-aurora 17s ease-in-out infinite alternate-reverse;
-}
-
-@keyframes tb-aurora {
-  0% { transform: translate3d(-6%, 0, 0) skewX(-18deg) scaleY(1); opacity: 0.35; }
-  50% { transform: translate3d(4%, -2%, 0) skewX(-8deg) scaleY(1.12); opacity: 0.6; }
-  100% { transform: translate3d(10%, 0, 0) skewX(-22deg) scaleY(0.95); opacity: 0.4; }
-}
-
 /* wind-gust wrapper: shoves its falling child sideways every 16s */
-.tb-gust {
-  top: 0;
-  animation: tb-gust 16s ease-in-out infinite;
-}
-
-.tb-gust > * {
-  position: absolute;
-  top: 0;
-  left: 0;
-}
-
-@keyframes tb-gust {
-  0%, 70% { transform: translate3d(0, 0, 0); }
-  78% { transform: translate3d(7vw, 0, 0); }
-  84% { transform: translate3d(11vw, 0, 0); }
-  100% { transform: translate3d(0, 0, 0); }
-}
-
-.tb-snow {
-  top: 0;
-  border-radius: 50%;
-  background: #eef6ff;
-  animation-name: tb-fall;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
-}
-
-.tb-flake {
-  top: 0;
-  overflow: visible;
-  animation-name: tb-flake-fall;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
-}
-
-@keyframes tb-flake-fall {
-  0% { transform: translate3d(0, -6vh, 0) rotate(0deg); }
-  25% { transform: translate3d(calc(var(--sway, 30px) * 0.6), 22vh, 0) rotate(70deg); }
-  50% { transform: translate3d(calc(var(--sway, 30px) * -0.4), 50vh, 0) rotate(150deg); }
-  75% { transform: translate3d(calc(var(--sway, 30px) * 0.8), 78vh, 0) rotate(230deg); }
-  100% { transform: translate3d(0, 108vh, 0) rotate(310deg); }
-}
 
 /* swirling wisps that ride the gust across the sky */
-.tb-wisp {
-  left: -380px;
-  overflow: visible;
-  opacity: 0;
-  animation: tb-wisp 16s ease-in-out infinite;
-}
-
-@keyframes tb-wisp {
-  0%, 68% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
-  72% { opacity: 1; }
-  76% { transform: translate3d(45vw, -2.5vh, 0) rotate(-2deg); }
-  81% { transform: translate3d(110vw, 1vh, 0) rotate(1.5deg); opacity: 0.9; }
-  83%, 100% { transform: translate3d(125vw, 2vh, 0) rotate(1.5deg); opacity: 0; }
-}
-
-@keyframes tb-fall {
-  0% { transform: translate3d(0, -6vh, 0); }
-  25% { transform: translate3d(calc(var(--sway, 30px) * 0.6), 22vh, 0); }
-  50% { transform: translate3d(calc(var(--sway, 30px) * -0.4), 50vh, 0); }
-  75% { transform: translate3d(calc(var(--sway, 30px) * 0.8), 78vh, 0); }
-  100% { transform: translate3d(0, 108vh, 0); }
-}
 
 /* ---------------- deep jungle ---------------- */
 
@@ -3123,153 +2929,14 @@ input, select {
 
 /* ground ferns */
 
-@keyframes tb-firefly {
-  0% { transform: translate3d(0, 0, 0); opacity: 0; }
-  20% { opacity: 0.9; }
-  50% { opacity: 0.2; }
-  70% { opacity: 0.85; }
-  100% { transform: translate3d(var(--dx, 20px), var(--dy, -14px), 0); opacity: 0; }
-}
-
 /* ---------------- wildfire & dragon's lair ---------------- */
 
-.tb-heat {
-  left: -10%;
-  right: -10%;
-  bottom: -12%;
-  height: 45%;
-  background: radial-gradient(ellipse at 50% 100%, rgba(255, 110, 30, 0.28), rgba(255, 60, 10, 0.1) 45%, transparent 70%);
-  transform-origin: 50% 100%;
-  animation: tb-heat-pulse 5s ease-in-out infinite;
-}
-
 /* the whole hearth brightens while the flames are up */
-.tb-heat-surge {
-  left: -10%;
-  right: -10%;
-  bottom: -12%;
-  height: 50%;
-  background: radial-gradient(ellipse at 50% 100%, rgba(255, 140, 40, 0.38), transparent 65%);
-  opacity: 0;
-  animation: tb-heat-surge 25s ease-in-out infinite;
-}
-
-@keyframes tb-heat-surge {
-  0%, 75% { opacity: 0; }
-  80% { opacity: 1; }
-  86% { opacity: 0.65; }
-  92%, 100% { opacity: 0; }
-}
 
 /* one massive flame erupting from the bottom every 25s: the wrapper
    carries the burst envelope, the layers inside rage on fast loops */
-.tb-big-flame {
-  left: 32vw;
-  width: 36vw;
-  height: 58vh;
-  bottom: -2vh;
-  transform-origin: 50% 100%;
-  opacity: 0;
-  transform: scaleY(0.04) scaleX(0.6);
-  animation: tb-big-burst 25s ease-in-out infinite;
-}
-
-.tb-big-flame-body,
-.tb-big-flame-inner,
-.tb-big-flame-core,
-.tb-big-flame-body::before,
-.tb-big-flame-body::after {
-  position: absolute;
-  transform-origin: 50% 100%;
-  border-radius: 50% 50% 30% 30% / 74% 74% 26% 26%;
-}
-
-.tb-big-flame-body {
-  inset: 0;
-  background: linear-gradient(
-    0deg,
-    #ffeaa8,
-    #ffb13d 26%,
-    #ff6a1a 55%,
-    rgba(206, 48, 10, 0.72) 82%,
-    transparent
-  );
-  filter: blur(7px);
-  animation: tb-flame-rage 0.7s ease-in-out infinite;
-}
 
 /* side licks breaking the silhouette */
-.tb-big-flame-body::before,
-.tb-big-flame-body::after {
-  content: '';
-  bottom: 0;
-  width: 46%;
-  height: 62%;
-  background: inherit;
-  animation: tb-flame-rage 0.55s ease-in-out infinite;
-}
-
-.tb-big-flame-body::before { left: -16%; animation-delay: -0.2s; }
-.tb-big-flame-body::after { right: -16%; height: 52%; animation-delay: -0.4s; }
-
-.tb-big-flame-inner {
-  inset: 16% 16% 0;
-  background: linear-gradient(0deg, #fff3c4, #ffc554 32%, #ff8a24 70%, transparent);
-  filter: blur(6px);
-  animation: tb-flame-rage 0.5s ease-in-out infinite reverse;
-}
-
-.tb-big-flame-core {
-  inset: 38% 30% 0;
-  background: linear-gradient(0deg, #fffbe8, #ffe28a 45%, transparent);
-  filter: blur(5px);
-  animation: tb-flame-rage 0.34s ease-in-out infinite;
-}
-
-@keyframes tb-big-burst {
-  0%, 75% { opacity: 0; transform: scaleY(0.04) scaleX(0.6); }
-  77% { opacity: 1; transform: scaleY(1.08) scaleX(1); }
-  80% { transform: scaleY(0.92) scaleX(1.04); }
-  83% { transform: scaleY(1.04) scaleX(0.96); }
-  86% { transform: scaleY(0.95) scaleX(1.03); }
-  89% { opacity: 0.95; transform: scaleY(1.01) scaleX(1); }
-  92%, 100% { opacity: 0; transform: scaleY(0.05) scaleX(0.7); }
-}
-
-@keyframes tb-flame-rage {
-  0%, 100% { transform: scaleY(1) skewX(0deg); }
-  30% { transform: scaleY(1.06) skewX(2.6deg); }
-  55% { transform: scaleY(0.94) skewX(-3.2deg); }
-  80% { transform: scaleY(1.05) skewX(1.8deg); }
-}
-
-@keyframes tb-heat-pulse {
-  0%, 100% { transform: scaleY(1); opacity: 0.8; }
-  50% { transform: scaleY(1.15); opacity: 1; }
-}
-
-.tb-ember {
-  bottom: -12px;
-  border-radius: 50%;
-  background: #ffb46b;
-  box-shadow: 0 0 6px 1px rgba(255, 140, 50, 0.7);
-  opacity: 0;
-  animation-name: tb-rise;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
-}
-
-.tb-ember.dragon {
-  background: #ff6b52;
-  box-shadow: 0 0 7px 2px rgba(255, 70, 50, 0.55);
-}
-
-@keyframes tb-rise {
-  0% { transform: translate3d(0, 0, 0) scale(1); opacity: 0; }
-  8% { opacity: 0.9; }
-  70% { opacity: 0.55; }
-  100% { transform: translate3d(var(--dx, 0px), -108vh, 0) scale(0.4); opacity: 0; }
-}
 
 /* Used by the Street Art world only (see matieres.css). */
 @font-face {
@@ -3286,84 +2953,7 @@ input, select {
 
 /* ---------------- neon future ---------------- */
 
-.tb-grid-wrap {
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 58%;
-  perspective: 620px;
-  overflow: hidden;
-}
-
-.tb-grid {
-  position: absolute;
-  left: -60%;
-  right: -60%;
-  /* The rotation origin (top edge) sits inside the wrap so the dense
-     converging lines show. The scroll loop translates the element itself
-     (its top edge bobs ~10px per cycle), so the sky fade below must stay
-     fully opaque past 34% to hide the moving edge — the visible horizon
-     is the fade boundary, not the element edge. */
-  top: 26%;
-  bottom: -150%;
-  background-image:
-    linear-gradient(color-mix(in srgb, var(--accent) 55%, transparent) 2px, transparent 2px),
-    linear-gradient(90deg, color-mix(in srgb, var(--accent) 45%, transparent) 1px, transparent 1px);
-  background-size: 60px 60px;
-  transform-origin: 50% 0;
-  animation: tb-grid-move 3.2s linear infinite;
-}
-
 /* horizon fade so the grid melts into the sky, plus a neon horizon glow */
-.tb-grid-wrap::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(58% 16% at 50% 36%, color-mix(in srgb, var(--accent) 16%, transparent), transparent),
-    linear-gradient(180deg, var(--bg) 0%, var(--bg) 34%, transparent 56%);
-}
-
-@keyframes tb-grid-move {
-  from { transform: rotateX(72deg) translateY(0); }
-  to { transform: rotateX(72deg) translateY(60px); }
-}
-
-.tb-scanline {
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 22vh;
-  background: linear-gradient(
-    180deg,
-    transparent,
-    color-mix(in srgb, var(--accent) 10%, transparent) 45%,
-    color-mix(in srgb, var(--accent) 16%, transparent) 75%,
-    transparent
-  );
-  opacity: 0.35;
-  animation: tb-scan 9s linear infinite;
-}
-
-@keyframes tb-scan {
-  from { transform: translateY(-30vh); }
-  to { transform: translateY(130vh); }
-}
-
-.tb-orb {
-  border-radius: 50%;
-  background: var(--accent-strong);
-  box-shadow: 0 0 12px 3px color-mix(in srgb, var(--accent) 60%, transparent);
-  opacity: 0.35;
-  animation-name: tb-orb;
-  animation-timing-function: ease-in-out;
-  animation-iteration-count: infinite;
-}
-
-@keyframes tb-orb {
-  0%, 100% { transform: translate3d(0, 0, 0); opacity: 0.3; }
-  50% { transform: translate3d(8px, -26px, 0); opacity: 0.8; }
-}
 
 /* "Animated" chip on theme cards */
 /* Temporary preview badge — REMOVE WITH THE PREVIEW WINDOW. */
@@ -3391,468 +2981,32 @@ input, select {
 /* ---------------- the abyss ---------------- */
 
 /* god rays slanting down from the surface */
-.tb-ray {
-  top: -12%;
-  height: 85%;
-  width: 13%;
-  transform: skewX(-14deg);
-  background: linear-gradient(180deg, rgba(126, 217, 210, 0.2), rgba(80, 180, 190, 0.06) 55%, transparent);
-  filter: blur(18px);
-}
-
-.tb-ray-1 { left: 12%; animation: tb-ray 9s ease-in-out infinite alternate; }
-.tb-ray-2 { left: 34%; width: 8%; animation: tb-ray 12s ease-in-out infinite alternate-reverse; }
-.tb-ray-3 { left: 58%; width: 16%; animation: tb-ray 10.5s ease-in-out infinite alternate; animation-delay: -4s; }
-
-@keyframes tb-ray {
-  from { transform: skewX(-14deg) translateX(-1.5vw); opacity: 0.5; }
-  to { transform: skewX(-10deg) translateX(1.5vw); opacity: 1; }
-}
-
-.tb-abyss-floor {
-  left: -5%;
-  right: -5%;
-  bottom: -8%;
-  height: 30%;
-  background: radial-gradient(ellipse at 50% 100%, rgba(10, 46, 60, 0.75), rgba(6, 28, 40, 0.35) 60%, transparent);
-}
 
 /* distant rock ridges along the seafloor horizon */
-.tb-rockline {
-  left: 0;
-  right: 0;
-  bottom: 0;
-  width: 100%;
-  height: 24%;
-}
 
 /* seafloor garden */
-.tb-coral {
-  bottom: -6px;
-  width: 120px;
-  height: 90px;
-  transform-origin: 50% 100%;
-  transform: scale(var(--cs, 1)) scaleX(var(--cf, 1));
-}
-
-.tb-anemone {
-  bottom: -4px;
-  width: 80px;
-  height: 70px;
-  transform-origin: 50% 100%;
-  transform: scale(var(--cs, 1));
-}
-
-.tb-anemone .tb-tentacle {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  animation: tb-tentacle-sway 4s ease-in-out infinite alternate;
-}
-
-@keyframes tb-tentacle-sway {
-  from { transform: rotate(-6deg); }
-  to { transform: rotate(7deg); }
-}
 
 /* hydrothermal chimney: pulsing magma light + rising embers */
-.tb-vent {
-  left: 58%;
-  bottom: -6px;
-  width: 140px;
-  height: 110px;
-}
-
-.tb-vent svg {
-  position: absolute;
-  inset: 0;
-}
-
-.tb-vent-glow {
-  position: absolute;
-  left: 22px;
-  bottom: 0;
-  width: 78px;
-  height: 34px;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at 50% 80%, rgba(255, 138, 77, 0.5), rgba(214, 84, 38, 0.2) 55%, transparent 75%);
-  filter: blur(6px);
-  animation: tb-vent-pulse 3.6s ease-in-out infinite;
-}
-
-@keyframes tb-vent-pulse {
-  0%, 100% { opacity: 0.5; transform: scale(0.9); }
-  50% { opacity: 1; transform: scale(1.12); }
-}
-
-.tb-vent-ember {
-  position: absolute;
-  bottom: 12px;
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: #ffab73;
-  box-shadow: 0 0 5px rgba(255, 138, 77, 0.8);
-  animation-name: tb-ember-rise;
-  animation-timing-function: ease-out;
-  animation-iteration-count: infinite;
-}
-
-@keyframes tb-ember-rise {
-  0% { transform: translate3d(0, 0, 0); opacity: 0; }
-  12% { opacity: 0.95; }
-  70% { opacity: 0.55; }
-  100% { transform: translate3d(var(--dx, 0px), -96px, 0); opacity: 0; }
-}
-
-.tb-kelp {
-  bottom: -12px;
-  width: 9px;
-  border-radius: 50% 50% 0 0 / 14% 14% 0 0;
-  background: linear-gradient(180deg, rgba(52, 134, 120, 0.55), rgba(22, 74, 78, 0.75));
-  transform-origin: 50% 100%;
-  animation-name: tb-kelp-sway;
-  animation-timing-function: ease-in-out;
-  animation-iteration-count: infinite;
-}
-
-@keyframes tb-kelp-sway {
-  0%, 100% { transform: rotate(0deg) skewX(0deg); }
-  50% { transform: rotate(5deg) skewX(7deg); }
-}
 
 /* fish silhouette: body + tail fin, crossing the whole viewport */
-.tb-fish {
-  left: 0;
-  border-radius: 50% 60% 60% 50% / 55% 55% 45% 45%;
-  /* the silvery baitfish school the angler feeds on */
-  background: linear-gradient(180deg, rgba(158, 182, 196, 0.6), rgba(84, 108, 124, 0.5));
-  animation-name: tb-swim-ltr;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
-}
-
-.tb-fish::after {
-  content: '';
-  position: absolute;
-  right: -38%;
-  top: 14%;
-  width: 46%;
-  height: 72%;
-  background: inherit;
-  clip-path: polygon(0 50%, 100% 0, 78% 50%, 100% 100%);
-}
-
-.tb-fish.rtl {
-  animation-name: tb-swim-rtl;
-}
-
-@keyframes tb-swim-ltr {
-  0% { transform: translate3d(-14vw, 0, 0) scaleX(-1); }
-  25% { transform: translate3d(17vw, 9px, 0) scaleX(-1); }
-  50% { transform: translate3d(48vw, -7px, 0) scaleX(-1); }
-  75% { transform: translate3d(79vw, 7px, 0) scaleX(-1); }
-  100% { transform: translate3d(112vw, 0, 0) scaleX(-1); }
-}
-
-@keyframes tb-swim-rtl {
-  0% { transform: translate3d(112vw, 0, 0); }
-  25% { transform: translate3d(79vw, -8px, 0); }
-  50% { transform: translate3d(48vw, 8px, 0); }
-  75% { transform: translate3d(17vw, -6px, 0); }
-  100% { transform: translate3d(-14vw, 0, 0); }
-}
-
-.tb-bubble {
-  bottom: -14px;
-  border-radius: 50%;
-  border: 1px solid rgba(150, 220, 225, 0.55);
-  background: radial-gradient(circle at 32% 30%, rgba(190, 240, 240, 0.35), rgba(120, 200, 210, 0.06));
-  opacity: 0;
-  animation-name: tb-bubble-rise;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
-}
-
-@keyframes tb-bubble-rise {
-  0% { transform: translate3d(0, 0, 0); opacity: 0; }
-  8% { opacity: 0.8; }
-  50% { transform: translate3d(calc(var(--dx, 0px) * 0.5), -55vh, 0); }
-  85% { opacity: 0.6; }
-  100% { transform: translate3d(var(--dx, 0px), -112vh, 0); opacity: 0; }
-}
-
-.tb-plankton {
-  width: 2.5px;
-  height: 2.5px;
-  border-radius: 50%;
-  background: rgba(160, 230, 225, 0.8);
-  box-shadow: 0 0 6px 1px rgba(110, 220, 210, 0.35);
-  opacity: 0;
-  animation-name: tb-firefly;
-  animation-timing-function: ease-in-out;
-  animation-iteration-count: infinite;
-}
 
 /* ---------------- thunderhead ---------------- */
 
-.tb-storm-cloud {
-  border-radius: 50%;
-  background: radial-gradient(ellipse at 50% 45%, rgba(52, 62, 96, 0.55), rgba(26, 32, 54, 0.28) 60%, transparent 75%);
-  filter: blur(34px);
-  animation-name: tb-cloud-drift;
-  animation-timing-function: ease-in-out;
-  animation-iteration-count: infinite;
-  animation-direction: alternate;
-}
-
-@keyframes tb-cloud-drift {
-  from { transform: translate3d(-4vw, 0, 0) scale(1); }
-  to { transform: translate3d(4vw, 1.5vh, 0) scale(1.12); }
-}
-
-.tb-rain {
-  top: 0;
-  width: 1.5px;
-  border-radius: 999px;
-  background: linear-gradient(180deg, transparent, rgba(174, 190, 226, 0.85));
-  animation-name: tb-rain-fall;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
-}
-
-@keyframes tb-rain-fall {
-  0% { transform: translate3d(0, -18vh, 0) rotate(9deg); }
-  100% { transform: translate3d(-7vw, 115vh, 0) rotate(9deg); }
-}
-
 /* full-screen lightning flash — two independent strobes */
-.tb-flash {
-  inset: 0;
-  opacity: 0;
-  background: radial-gradient(ellipse at 30% 8%, rgba(214, 224, 255, 0.5), rgba(140, 160, 230, 0.14) 55%, transparent 80%);
-  animation-name: tb-flash;
-  animation-timing-function: steps(1, end);
-  animation-iteration-count: infinite;
-}
-
-.tb-flash-1 { animation-duration: 9s; }
-.tb-flash-2 {
-  animation-duration: 13s;
-  animation-delay: -6.5s;
-  background: radial-gradient(ellipse at 72% 6%, rgba(214, 224, 255, 0.44), rgba(140, 160, 230, 0.12) 55%, transparent 80%);
-}
-
-@keyframes tb-flash {
-  0%, 88.9% { opacity: 0; }
-  89% { opacity: 0.85; }
-  90% { opacity: 0.12; }
-  91% { opacity: 0.5; }
-  93%, 100% { opacity: 0; }
-}
 
 /* jagged bolt, revealed in sync-ish with a flash */
-.tb-bolt {
-  top: 0;
-  width: 30px;
-  height: 44vh;
-  background: linear-gradient(180deg, #eef2ff, rgba(178, 196, 255, 0.85) 70%, transparent);
-  clip-path: polygon(52% 0, 66% 0, 48% 34%, 62% 34%, 34% 72%, 46% 44%, 32% 44%, 48% 12%, 38% 12%);
-  opacity: 0;
-  animation-name: tb-bolt;
-  animation-timing-function: steps(1, end);
-  animation-iteration-count: infinite;
-}
-
-.tb-bolt-1 { left: 26%; animation-duration: 9s; }
-.tb-bolt-2 { left: 71%; height: 36vh; animation-duration: 13s; animation-delay: -6.5s; }
-
-@keyframes tb-bolt {
-  0%, 88.9% { opacity: 0; }
-  89% { opacity: 1; }
-  90.2% { opacity: 0.2; }
-  91% { opacity: 0.7; }
-  92.2%, 100% { opacity: 0; }
-}
 
 /* ================= scripted creatures ================= */
 
 /* ---- deep space: comet ---- */
 
-.tb-comet {
-  left: -30vw;
-  top: -8vh;
-  width: 260px;
-  height: 40px;
-  opacity: 0;
-  animation: tb-comet 10s linear infinite;
-}
-
-.tb-comet-head {
-  position: absolute;
-  right: 0;
-  top: 14px;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: #ffffff;
-  box-shadow:
-    0 0 10px 3px rgba(210, 230, 255, 0.95),
-    0 0 26px 10px rgba(140, 180, 255, 0.55);
-}
-
-.tb-comet-tail {
-  position: absolute;
-  right: 4px;
-  top: 16px;
-  width: 230px;
-  height: 8px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, transparent, rgba(170, 205, 255, 0.85));
-  filter: blur(2px);
-}
-
-.tb-comet-tail.dust {
-  width: 250px;
-  height: 16px;
-  top: 10px;
-  transform: rotate(3deg);
-  background: linear-gradient(90deg, transparent, rgba(130, 170, 240, 0.4));
-  filter: blur(5px);
-}
-
-@keyframes tb-comet {
-  0% { transform: translate3d(0, 0, 0) rotate(20deg); opacity: 0; }
-  3% { opacity: 1; }
-  27% { opacity: 1; }
-  30%, 100% { transform: translate3d(165vw, 62vh, 0) rotate(20deg); opacity: 0; }
-}
-
 /* ---- abyss: anglerfish ---- */
 
-.tb-angler-wrap {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 210px;
-  height: 130px;
-  transform-origin: 105px 65px;
-  will-change: transform;
-}
-
-.tb-angler-bob {
-  animation: tb-angler-bob 3.4s ease-in-out infinite alternate;
-}
-
-@keyframes tb-angler-bob {
-  from { transform: translateY(-5px); }
-  to { transform: translateY(5px); }
-}
-
-.tb-angler { overflow: visible; }
-
-.tb-lure-glow {
-  filter: blur(4px);
-  animation: tb-lure-pulse 2.2s ease-in-out infinite;
-}
-
-@keyframes tb-lure-pulse {
-  0%, 100% { opacity: 0.45; transform: scale(0.85); }
-  50% { opacity: 0.95; transform: scale(1.18); }
-}
-
-.tb-angler .tb-lure-glow,
-.tb-angler .tb-angler-jaw,
-.tb-angler .tb-angler-fin {
-  transform-box: fill-box;
-  transform-origin: 50% 50%;
-}
-
-.tb-angler .tb-angler-jaw {
-  /* hinge at the mouth corner, below the eye */
-  transform-origin: 97% 62%;
-  animation: tb-jaw-idle 5.2s ease-in-out infinite;
-}
-
 /* resting: the maw slowly works, needle teeth parting slightly */
-@keyframes tb-jaw-idle {
-  0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(-5deg); }
-}
-
-.tb-angler.biting .tb-angler-jaw {
-  animation: tb-bite 0.9s ease-in-out;
-}
 
 /* the strike: gape wide, inhale, snap shut with a little overshoot */
-@keyframes tb-bite {
-  0% { transform: rotate(0deg); }
-  22% { transform: rotate(-26deg); }
-  55% { transform: rotate(-24deg); }
-  74% { transform: rotate(3deg); }
-  100% { transform: rotate(0deg); }
-}
-
-.tb-angler-fin {
-  /* pivot at the shoulder joint of the pectoral fan */
-  transform-origin: 13% 4%;
-  animation: tb-fin-wave 1.6s ease-in-out infinite alternate;
-}
-
-@keyframes tb-fin-wave {
-  from { transform: rotate(-8deg); }
-  to { transform: rotate(10deg); }
-}
-
-.tb-prey {
-  position: absolute;
-  left: 0;
-  top: 0;
-  will-change: transform;
-}
-
-.tb-prey svg {
-  animation: tb-prey-wiggle 0.5s ease-in-out infinite alternate;
-}
-
-@keyframes tb-prey-wiggle {
-  from { transform: translateY(-2px); }
-  to { transform: translateY(2px); }
-}
 
 /* snatched into the mouth: frantic thrashing until the jaws close */
-.tb-prey.doomed svg {
-  animation: tb-prey-struggle 0.16s linear infinite alternate;
-}
-
-@keyframes tb-prey-struggle {
-  from { transform: rotate(-16deg) translateY(-1px); }
-  to { transform: rotate(14deg) translateY(2px); }
-}
-
-.tb-gulp {
-  position: absolute;
-  left: 0;
-  top: 0;
-}
-
-.tb-gulp i {
-  position: absolute;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  border: 1px solid rgba(150, 220, 225, 0.6);
-  animation: tb-gulp-rise 0.8s ease-out forwards;
-}
-
-.tb-gulp i:nth-child(2) { left: 10px; animation-delay: 0.12s; }
-.tb-gulp i:nth-child(3) { left: -8px; animation-delay: 0.22s; }
-.tb-gulp i:nth-child(4) { left: 18px; width: 3.5px; height: 3.5px; animation-delay: 0.3s; }
-.tb-gulp i:nth-child(5) { left: -15px; width: 3.5px; height: 3.5px; animation-delay: 0.06s; }
-
-@keyframes tb-gulp-rise {
-  from { transform: translateY(0); opacity: 0.9; }
-  to { transform: translateY(-34px); opacity: 0; }
-}
 
 /* ================= reminder-sound picker ================= */
 

@@ -306,10 +306,10 @@ export const THEMES: ThemeDef[] = [
   /* ---- animated worlds — unlocked by feats, not grades ---- */
   {
     id: 'fire',
-    name: 'Wildfire',
-    tagline: 'Embers rise while you burn through work.',
+    name: 'Fireside',
+    tagline: 'One good fire, and logs that never run out.',
     condition: { kind: 'streak', days: 3 },
-    preview: { accent: '#ff6b1f', accentStrong: '#ff9c54', bg: '#130a06', surface: '#1e130e' },
+    preview: { accent: '#ff8a2f', accentStrong: '#ffb26b', bg: '#130a06', surface: '#1e130e' },
     animated: true,
   },
   {
@@ -323,9 +323,9 @@ export const THEMES: ThemeDef[] = [
   {
     id: 'polar',
     name: 'Polar Night',
-    tagline: 'Snow drifts under a silent aurora.',
+    tagline: 'The aurora has the whole sky to itself.',
     condition: { kind: 'ratioTier', tier: 3 },
-    preview: { accent: '#9fdcff', accentStrong: '#d3f0ff', bg: '#080e16', surface: '#101b28' },
+    preview: { accent: '#7fe6c4', accentStrong: '#b9f7e1', bg: '#050b10', surface: '#0d1a22' },
     animated: true,
   },
   {
@@ -339,7 +339,7 @@ export const THEMES: ThemeDef[] = [
   {
     id: 'space',
     name: 'Deep Space',
-    tagline: 'Focus drifting among the stars.',
+    tagline: 'The night side of the Earth, all lights on.',
     condition: { kind: 'sessions', count: 40 },
     preview: { accent: '#8fa8ff', accentStrong: '#bac9ff', bg: '#05060f', surface: '#0f1322' },
     animated: true,
@@ -347,9 +347,9 @@ export const THEMES: ThemeDef[] = [
   {
     id: 'future',
     name: 'Neon Future',
-    tagline: 'The grid hums beneath your focus.',
+    tagline: 'A mountain city of lanterns and light.',
     condition: { kind: 'streak', days: 7 },
-    preview: { accent: '#22e0e8', accentStrong: '#7ff5f9', bg: '#060b12', surface: '#0c1520' },
+    preview: { accent: '#27e3ee', accentStrong: '#8ff6fb', bg: '#080818', surface: '#12112a' },
     animated: true,
   },
   {
@@ -368,7 +368,7 @@ export const THEMES: ThemeDef[] = [
   {
     id: 'abyss',
     name: 'The Abyss',
-    tagline: 'Sunlight fades, focus deepens.',
+    tagline: 'Something glows down there.',
     condition: { kind: 'sessions', count: 25 },
     preview: { accent: '#38c8c2', accentStrong: '#7fe6df', bg: '#04101a', surface: '#0a1c2b' },
     animated: true,
@@ -528,6 +528,18 @@ export const AVATARS: AvatarDef[] = [
     name: 'Polar Penguin',
     tagline: 'Stands its ground, whatever the storm.',
     condition: { kind: 'concTier', tier: 3 },
+  },
+  {
+    id: 'courier',
+    name: 'Courier Bot',
+    tagline: 'Delivers minutes, never late.',
+    condition: { kind: 'streak', days: 7 },
+  },
+  {
+    id: 'seadevil',
+    name: 'Black Seadevil',
+    tagline: 'Patience, and one good light.',
+    condition: { kind: 'sessions', count: 25 },
   },
   {
     id: 'wizard',

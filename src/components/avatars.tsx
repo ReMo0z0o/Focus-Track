@@ -20,7 +20,7 @@ function Glyph({ children }: { children: ReactNode }) {
 }
 
 /** Portraits that go with the filmed worlds: pictures in /public/fg/avatar. */
-const PORTRAITS = ['fox', 'writer', 'kitsune', 'dragonling']
+const PORTRAITS = ['fox', 'writer', 'kitsune', 'dragonling', 'astro', 'phoenix', 'polarbear', 'courier', 'seadevil']
 /** Above this size the larger file is used. */
 const SMALL_UP_TO_PX = 60
 
@@ -136,34 +136,6 @@ const GLYPHS: Record<string, ReactNode> = {
       </g>
     </Glyph>
   ),
-  phoenix: (
-    <Glyph>
-      <path
-        className="avp avp-pulse"
-        d="M24 8 C31 15 38 19 37 29 A13.5 13.5 0 0 1 24 41"
-        fill="none"
-        stroke="#ffe3c4"
-        strokeWidth="3.4"
-        strokeLinecap="round"
-      />
-      <path
-        className="avp avp-pulse"
-        style={{ animationDelay: '-1.5s' }}
-        d="M24 8 C17 15 10 19 11 29 A13.5 13.5 0 0 0 24 41"
-        fill="none"
-        stroke="#ffc9a3"
-        strokeWidth="3.4"
-        strokeLinecap="round"
-        opacity="0.8"
-      />
-      <path
-        className="avp avp-flicker"
-        d="M24 16 C27.5 20.5 31 23 31 28.5 A7 7 0 0 1 17 28.5 C17 23 20.5 20.5 24 16 Z"
-        fill="#fff3e4"
-      />
-      <circle cx="24" cy="12" r="2.2" fill="#fff" />
-    </Glyph>
-  ),
   diamond: (
     <Glyph>
       <path d="M15 12 H33 L41 21 L24 40 L7 21 Z" fill="#f4f9ff" opacity="0.92" />
@@ -267,29 +239,6 @@ const GLYPHS: Record<string, ReactNode> = {
       <circle cx="32.5" cy="30" r="2" fill="#f5b8cd" opacity="0.65" />
     </Glyph>
   ),
-  astro: (
-    <Glyph>
-      <g className="avp avp-bob">
-        <path d="M15 43 C15 36.5 18 33.5 24 33.5 C30 33.5 33 36.5 33 43 Z" fill="#e6ecf7" />
-        <rect x="21.4" y="36.5" width="5.2" height="3.4" rx="1" fill="#9fb4d8" />
-        <circle cx="24" cy="21" r="12.2" fill="#f4f8ff" />
-        <ellipse cx="24" cy="21.5" rx="8.6" ry="7.4" fill="#233150" />
-        <path
-          d="M18.5 18.5 C20 16.8 23 16.2 25.5 17"
-          stroke="#7ea0d8"
-          strokeWidth="1.6"
-          fill="none"
-          strokeLinecap="round"
-          opacity="0.9"
-        />
-      </g>
-      <path
-        className="avp avp-twinkle"
-        d="M39 8.5 L40 11 L42.5 12 L40 13 L39 15.5 L38 13 L35.5 12 L38 11 Z"
-        fill="#fff"
-      />
-    </Glyph>
-  ),
   panda: (
     <Glyph>
       <circle cx="13" cy="12.5" r="4.6" fill="#20242e" />
@@ -309,25 +258,6 @@ const GLYPHS: Record<string, ReactNode> = {
         fill="none"
         strokeLinecap="round"
       />
-    </Glyph>
-  ),
-  penguin: (
-    <Glyph>
-      <ellipse cx="19.5" cy="41" rx="3.4" ry="1.7" fill="#ffb347" />
-      <ellipse cx="28.5" cy="41" rx="3.4" ry="1.7" fill="#ffb347" />
-      <g className="avp avp-waddle">
-        <path d="M13.5 22 C11 24 10 28 10.8 32 C12.5 30.5 13.8 28 14.3 25 Z" fill="#232c3f" />
-        <path d="M34.5 22 C37 24 38 28 37.2 32 C35.5 30.5 34.2 28 33.7 25 Z" fill="#232c3f" />
-        <ellipse cx="24" cy="26" rx="11" ry="14.5" fill="#2b3450" />
-        <ellipse cx="24" cy="28.5" rx="7.5" ry="10.5" fill="#f7fbff" />
-        <circle cx="20.2" cy="17" r="2.4" fill="#fff" />
-        <circle cx="27.8" cy="17" r="2.4" fill="#fff" />
-        <g className="avp avp-blink" style={{ animationDelay: '-4s' }}>
-          <circle cx="20.2" cy="17.2" r="1.2" fill="#101623" />
-          <circle cx="27.8" cy="17.2" r="1.2" fill="#101623" />
-        </g>
-        <path d="M24 19.5 L21.2 22.2 L26.8 22.2 Z" fill="#ffb347" />
-      </g>
     </Glyph>
   ),
   wizard: (
@@ -557,46 +487,23 @@ const GLYPHS: Record<string, ReactNode> = {
       </g>
     </Glyph>
   ),
-  polarbear: (
+  penguin: (
     <Glyph>
-      {/* cold breath puffing from the muzzle */}
-      <g className="avp avp-breath">
-        <circle cx="12.5" cy="32.5" r="2.6" fill="#dff2fb" opacity="0.85" />
-        <circle cx="8.5" cy="31" r="1.9" fill="#dff2fb" opacity="0.6" />
-        <circle cx="10.5" cy="35.5" r="1.5" fill="#dff2fb" opacity="0.5" />
+      <ellipse cx="19.5" cy="41" rx="3.4" ry="1.7" fill="#ffb347" />
+      <ellipse cx="28.5" cy="41" rx="3.4" ry="1.7" fill="#ffb347" />
+      <g className="avp avp-waddle">
+        <path d="M13.5 22 C11 24 10 28 10.8 32 C12.5 30.5 13.8 28 14.3 25 Z" fill="#232c3f" />
+        <path d="M34.5 22 C37 24 38 28 37.2 32 C35.5 30.5 34.2 28 33.7 25 Z" fill="#232c3f" />
+        <ellipse cx="24" cy="26" rx="11" ry="14.5" fill="#2b3450" />
+        <ellipse cx="24" cy="28.5" rx="7.5" ry="10.5" fill="#f7fbff" />
+        <circle cx="20.2" cy="17" r="2.4" fill="#fff" />
+        <circle cx="27.8" cy="17" r="2.4" fill="#fff" />
+        <g className="avp avp-blink" style={{ animationDelay: '-4s' }}>
+          <circle cx="20.2" cy="17.2" r="1.2" fill="#101623" />
+          <circle cx="27.8" cy="17.2" r="1.2" fill="#101623" />
+        </g>
+        <path d="M24 19.5 L21.2 22.2 L26.8 22.2 Z" fill="#ffb347" />
       </g>
-      {/* ears */}
-      <g className="avp avp-ear" style={{ animationDelay: '-1.1s' }}>
-        <circle cx="13" cy="14" r="4.6" fill="#f4f8fa" />
-        <circle cx="13" cy="14.5" r="2.2" fill="#b9cfd8" />
-      </g>
-      <circle cx="35" cy="14" r="4.6" fill="#f4f8fa" />
-      <circle cx="35" cy="14.5" r="2.2" fill="#b9cfd8" />
-      {/* head */}
-      <circle cx="24" cy="26" r="13.2" fill="#f4f8fa" />
-      {/* cheek fluff */}
-      <path
-        d="M12 30 C10.8 32 11 34 12.6 35.2 M36 30 C37.2 32 37 34 35.4 35.2"
-        stroke="#d5e4ea"
-        strokeWidth="1.2"
-        fill="none"
-        strokeLinecap="round"
-      />
-      {/* eyes */}
-      <g className="avp avp-blink" style={{ animationDelay: '-3s' }}>
-        <circle cx="18.5" cy="23" r="1.9" fill="#22303a" />
-        <circle cx="29.5" cy="23" r="1.9" fill="#22303a" />
-      </g>
-      {/* muzzle + nose + mouth */}
-      <ellipse cx="24" cy="31" rx="6.8" ry="5.4" fill="#ffffff" />
-      <ellipse cx="24" cy="29" rx="2.6" ry="1.9" fill="#22303a" />
-      <path
-        d="M24 31 Q24 33 22 33.6 M24 31 Q24 33 26 33.6"
-        stroke="#22303a"
-        strokeWidth="1.1"
-        fill="none"
-        strokeLinecap="round"
-      />
     </Glyph>
   ),
 }
