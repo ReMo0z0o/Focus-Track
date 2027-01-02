@@ -25,6 +25,7 @@ import { THEME_BOOT_SCRIPT, applyTheme } from '@/lib/theme'
 import stylesUrl from '@/styles.css?url'
 import dawnUrl from '@/aube.css?url'
 import glassUrl from '@/verre.css?url'
+import materialsUrl from '@/matieres.css?url'
 import landingUrl from '@/landing.css?url'
 
 /* ------------------------------------------------------------------ */
@@ -133,6 +134,7 @@ export const Route = createRootRoute({
       { rel: 'preload', href: '/fonts/hanken-grotesk-latin.woff2', as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' },
       { rel: 'stylesheet', href: stylesUrl },
       { rel: 'stylesheet', href: glassUrl },
+      { rel: 'stylesheet', href: materialsUrl },
       { rel: 'stylesheet', href: dawnUrl },
       { rel: 'stylesheet', href: landingUrl },
       { rel: 'icon', type: 'image/svg+xml', href: FAVICON },

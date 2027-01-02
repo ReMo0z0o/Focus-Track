@@ -1,0 +1,105 @@
+/*
+ * Filmed worlds (lib/films). Loaded after verre.css.
+ * The backdrop is a picture and light videos; the interface wears the material of
+ * the world instead of glass, so nothing behind it has to be blurred and redrawn.
+ */
+@font-face{font-family:'Permanent Marker';src:url('/fonts/permanent-marker-latin.woff2') format('woff2');font-display:swap}
+@font-face{font-family:'Bitter';src:url('/fonts/bitter-latin.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Shippori Mincho';src:url('/fonts/shippori-mincho-400-latin.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Shippori Mincho';src:url('/fonts/shippori-mincho-600-latin.woff2') format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:'Cinzel';src:url('/fonts/cinzel-latin.woff2') format('woff2');font-weight:400 900;font-display:swap}
+
+/* ---- the film ---- */
+.film{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:var(--bg)}
+.film>*{position:absolute;inset:0;width:100%;height:100%}
+.film>:is(img,video){object-fit:cover}
+.film>video{opacity:0;transition:opacity .6s linear}.film>video.on{opacity:1}
+/* Darker at the edges for the text; the light rises with the session */
+.film-veil{background:linear-gradient(rgb(0 0 0/.5),transparent 24%,transparent 56%,rgb(0 0 0/.5)),rgb(0 0 0/calc(.24 - .2*var(--niveau,0)))}
+html:not([data-page=app]) .film-veil{background:rgb(0 0 0/.58)}
+html[data-etat=pause] .film{filter:saturate(.3) brightness(.66)}
+.film-night{background:#000;opacity:0}
+/* The clock makes room for the writer, then comes back */
+.timer-clock{transform-origin:50% 0}
+html[data-theme=street] .timer-clock{transition:opacity .8s,filter .8s,transform .9s var(--doux)}
+html[data-visit=street] .timer-clock{transform:scale(.42)}
+
+/* ---- common to the four materials ---- */
+html:root:is([data-theme=street],[data-theme=jungle],[data-theme=sakura],[data-theme=dragon]):not([data-page=home]){--panel-bg:var(--teinte);--panel-bg-solid:var(--teinte);--text:#fbf8f2;--text-muted:#d8d2c6;--text-faint:#b9b2a5}
+html:is([data-theme=street],[data-theme=jungle],[data-theme=sakura],[data-theme=dragon]):not([data-page=home]) :is(.verre,.card,.modal,.tile-grid,.toast,.seg-control,[data-verre]){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html:is([data-theme=street],[data-theme=jungle],[data-theme=sakura],[data-theme=dragon]):not([data-page=home]) :is(.verre,.card,.modal,.tile-grid,.theme-card)::before{display:none}
+html:is([data-theme=street],[data-theme=jungle],[data-theme=sakura],[data-theme=dragon]):not([data-page=home]) :is(.card,.modal,.tile-grid,.toast,.piece,.confirme,.plateau){background:var(--mat) center/cover,var(--teinte)!important;border-radius:var(--coin)!important;box-shadow:var(--tranche),0 14px 34px rgb(0 0 0/.5)!important}
+html:is([data-theme=street],[data-theme=jungle],[data-theme=sakura],[data-theme=dragon]):not([data-page=home]) :is(.main-nav,.grade-badge,.header-id,.sortie,.mini-timer,.sujet,.seg-control){background:var(--teinte)!important;border-radius:var(--coin-s)!important;box-shadow:var(--tranche)!important}
+html:is([data-theme=street],[data-theme=jungle],[data-theme=sakura],[data-theme=dragon]):not([data-page=home]) :is(.pouce,.main-nav a,.seg-control button){border-radius:var(--coin-xs)!important}
+html:is([data-theme=street],[data-theme=jungle],[data-theme=sakura],[data-theme=dragon]):not([data-page=home]) :is(.pouce,.seg-control button.active){background:var(--choisi);box-shadow:none}
+html:is([data-theme=street],[data-theme=jungle],[data-theme=sakura],[data-theme=dragon]):not([data-page=home]) .btn{border-radius:var(--coin-s)!important;box-shadow:none!important}
+html:is([data-theme=street],[data-theme=jungle],[data-theme=sakura],[data-theme=dragon]):not([data-page=home]) .btn-primary{box-shadow:0 6px 18px rgb(0 0 0/.4)!important}
+html:is([data-theme=street],[data-theme=jungle],[data-theme=sakura],[data-theme=dragon]):not([data-page=home]) :is(.theme-card,.avatar-card,.session-row,.friend-row,.grade-card,.streak-card,.medal-card){border-radius:var(--coin)!important}
+html:is([data-theme=street],[data-theme=jungle],[data-theme=sakura],[data-theme=dragon]):not([data-page=home]) .status-chip{background:rgb(0 0 0/.5)!important;min-height:44px;padding:0 16px;border-radius:var(--coin-s)}
+html:is([data-theme=street],[data-theme=jungle],[data-theme=sakura],[data-theme=dragon]):not([data-page=home]) :is(.modal,.plateau,.main-nav,.toast,.card){--teinte:var(--plein)}
+/* A tall card would stretch the material: it shows at the top, then gives way to its plain colour */
+html:is([data-theme=street],[data-theme=jungle],[data-theme=sakura],[data-theme=dragon]):not([data-page=home]) .card{background:linear-gradient(transparent 240px,var(--plein) 600px),linear-gradient(rgb(0 0 0/.26),rgb(0 0 0/.26)),var(--mat) 50% 0/max(100%,1000px) auto no-repeat,var(--plein)!important}
+html:is([data-theme=street],[data-theme=jungle],[data-theme=sakura],[data-theme=dragon]):not([data-page=home]) :is(.demande,.rg,.chercher .input){border-radius:var(--coin)!important}
+html:is([data-theme=street],[data-theme=jungle],[data-theme=sakura],[data-theme=dragon]):not([data-page=home]) .modal p{text-wrap:balance}
+/* round controls */
+html:is([data-theme=street],[data-theme=jungle],[data-theme=sakura],[data-theme=dragon]):not([data-page=home]) .rond:not(.principal) i{background:var(--mat) center/cover,var(--teinte)!important;border-radius:var(--rond)!important;box-shadow:var(--tranche),0 8px 20px rgb(0 0 0/.5)!important}
+html:is([data-theme=street],[data-theme=jungle],[data-theme=sakura],[data-theme=dragon]):not([data-page=home]) .rond:not(.principal):hover i{filter:brightness(1.35)}
+html:is([data-theme=street],[data-theme=jungle],[data-theme=sakura],[data-theme=dragon]):not([data-page=home]) .rond.principal i{background:none!important;box-shadow:none!important;filter:none}
+html:is([data-theme=street],[data-theme=jungle],[data-theme=sakura],[data-theme=dragon]):not([data-page=home]) .rond.principal em{width:118px;height:118px;color:var(--encre);background:var(--bouton) center/100%;box-shadow:0 10px 30px rgb(0 0 0/.65)}
+html:is([data-theme=street],[data-theme=jungle],[data-theme=sakura],[data-theme=dragon]):not([data-page=home]) .barres i{border-radius:var(--barre)}
+@media(max-height:780px) and (min-width:1001px){html:is([data-theme=street],[data-theme=jungle],[data-theme=sakura],[data-theme=dragon]):not([data-page=home]) .rond.principal em{width:100px;height:100px}}
+
+/* ---- Street Art: pasted posters, marker, black tape, a spray can cap ---- */
+html:root[data-theme=street]{--plein:#161412;--mat:none;--teinte:var(--plein);--tranche:inset 0 0 0 1px rgb(255 255 255/.07);--coin:6px;--coin-s:5px;--coin-xs:3px;--rond:8px;--barre:0;--choisi:var(--accent);--bouton:url(/fg/mat/paper-button.webp);--encre:#1d0f05;--titre:'Permanent Marker','Hanken Grotesk',cursive}
+html[data-theme=street]:not([data-page=home]) :is(.page-title,.card-title,.brand,.piece h2,.modal h2){font-family:var(--titre)!important;font-weight:400;letter-spacing:0!important}
+html[data-theme=street]:not([data-page=home]) :is(.timer-clock,.main-nav a,.btn,.status-chip,.grade-badge .gb-name,.seg-control button,.rond,.piece,.tile-value,.mini-timer){font-family:'Oswald','Hanken Grotesk',sans-serif!important;letter-spacing:.01em!important}
+html[data-theme=street]:not([data-page=home]) .timer-clock{font-weight:600}html[data-theme=street] .timer-clock .chf{width:.52em}
+html[data-theme=street]:not([data-page=home]) .page-title{font-size:3rem}
+html[data-theme=street]:not([data-page=home]) :is(.main-nav a.active,.seg-control button.active){color:var(--accent-ink)!important}
+html[data-theme=street] .main-nav a.active .nav-badge{background:#161412;color:var(--accent)}
+html[data-theme=street]:not([data-page=home]) .card{background:var(--plein)!important}
+html[data-theme=street]:not([data-page=home]) :is(.piece,.confirme){--mat:url(/fg/mat/paper.webp);--teinte:#e9e4d8;--text:#191613;--text-muted:#4c453b;color:var(--text);box-shadow:none!important}
+html[data-theme=street]:not([data-page=home]) .piece{clip-path:polygon(0 2%,7% 0,22% 1.6%,48% .2%,77% 2%,100% 0,99.2% 31%,100% 64%,99% 99%,71% 98%,44% 100%,18% 98.2%,.8% 100%,0 60%)}
+html[data-theme=street]:not([data-page=home]) .piece h2{font-size:1.25rem;color:var(--text)}
+html[data-theme=street]:not([data-page=home]) .piece:first-child{rotate:-1.1deg}html[data-theme=street]:not([data-page=home]) .piece:last-child{rotate:.9deg}
+html[data-theme=street] .rond[data-ouvre] i{rotate:-4deg}html[data-theme=street] .rond:last-child i{rotate:3deg}
+html[data-theme=street]:not([data-page=home]) .piece .goal-ring .track{stroke:rgb(0 0 0/.18)!important}
+html[data-theme=street]:not([data-page=home]) .barres i{background:rgb(0 0 0/.24)}html[data-theme=street]:not([data-page=home]) .barres .ok i{background:var(--accent)}html[data-theme=street]:not([data-page=home]) .barres .auj:not(.ok) i{background:rgb(0 0 0/.55)}html[data-theme=street]:not([data-page=home]) .barres u{border-color:rgb(0 0 0/.5)}
+html[data-theme=street]:not([data-page=home]) .confirme .btn-ghost{background:rgb(0 0 0/.12)!important}
+
+/* ---- Deep Jungle: dark wood, jade ---- */
+html:root[data-theme=jungle]{--plein:#1b1b11;--mat:url(/fg/mat/wood.webp);--teinte:var(--plein);--tranche:inset 0 0 0 1.5px rgb(150 140 90/.42);--coin:14px;--coin-s:12px;--coin-xs:8px;--rond:14px;--barre:9px 9px 0 0;--choisi:#3c4e20;--bouton:url(/fg/mat/wood-button.webp);--encre:#f4ffe6}
+html[data-theme=jungle]:not([data-page=home]){--font:'Bitter','Hanken Grotesk',serif}
+html[data-theme=jungle]:not([data-page=home]) body{font-family:var(--font)}
+html[data-theme=jungle]:not([data-page=home]) .timer-clock{font-family:'Bitter','Hanken Grotesk',serif;font-weight:300}html[data-theme=jungle] .timer-clock .chf{width:.62em}
+
+/* ---- Sakura Drift: dyed washi paper, gold thread, mended porcelain ---- */
+html:root[data-theme=sakura]{--plein:#2d1a33;--mat:url(/fg/mat/washi.webp);--teinte:var(--plein);--tranche:inset 0 0 0 1px rgb(217 179 108/.55);--coin:4px;--coin-s:4px;--coin-xs:3px;--rond:50%;--barre:2px;--choisi:#5a2f56;--bouton:url(/fg/mat/washi-button.webp);--encre:#57203a;--titre:'Shippori Mincho','Hanken Grotesk',serif}
+html[data-theme=sakura]:not([data-page=home]) :is(.timer-clock,.page-title,.card-title,.brand,.piece,.piece h2,.modal h2,.main-nav a,.btn,.status-chip,.grade-badge .gb-name,.seg-control button,.rond,.tile-value,.mini-timer){font-family:var(--titre)!important;letter-spacing:0!important}
+html[data-theme=sakura]:not([data-page=home]) :is(.main-nav a,.btn,.status-chip,.grade-badge .gb-name,.seg-control button,.rond,.card-title,.piece h2){font-weight:600}
+html[data-theme=sakura]:not([data-page=home]) .timer-clock{font-weight:400}html[data-theme=sakura] .timer-clock .chf{width:.56em}
+
+/* ---- Dragon's Lair: basalt, forged iron, magma glass ---- */
+html:root[data-theme=dragon]{--plein:#171312;--mat:url(/fg/mat/basalt.webp);--teinte:var(--plein);--tranche:inset 0 0 0 1px rgb(255 150 90/.16);--coin:6px;--coin-s:5px;--coin-xs:4px;--rond:22px;--barre:0;--choisi:#5c1f12;--bouton:url(/fg/mat/basalt-button.webp);--encre:#fff1d8;--titre:'Cinzel','Hanken Grotesk',serif}
+html[data-theme=dragon]:not([data-page=home]) :is(.timer-clock,.page-title,.card-title,.brand,.piece h2,.piece strong,.modal h2,.main-nav a,.btn,.grade-badge .gb-name,.seg-control button,.rond,.tile-value,.mini-timer){font-family:var(--titre)!important;letter-spacing:0!important}
+html[data-theme=dragon]:not([data-page=home]) :is(.main-nav a,.btn,.grade-badge .gb-name,.seg-control button,.rond,.card-title,.piece h2){font-weight:700}
+html[data-theme=dragon]:not([data-page=home]) .timer-clock{font-weight:500;color:#fff3e2!important;text-shadow:0 0 8px rgb(26 5 0/.9),0 3px 24px rgb(26 5 0/.95),0 0 60px rgb(26 5 0/.7)}html[data-theme=dragon] .timer-clock .chf{width:.68em}
+html[data-theme=dragon]:not([data-page=home]) .barres .ok i{background:linear-gradient(#ffb04d,#e23c12)}
+
+@media(max-width:760px){
+.film>:is(img,video){object-position:50% 50%}
+html:is([data-theme=street],[data-theme=jungle],[data-theme=sakura],[data-theme=dragon]):not([data-page=home]) .main-nav a{font-size:.78rem}
+}
+
+/* On a phone the whole piece stays in view, above the clock */
+@media(max-aspect-ratio:3/4){
+html[data-theme=street] .film>:is(img,video){inset:52px auto auto 50%;width:172vw;height:auto;aspect-ratio:16/9;margin-left:-86vw;-webkit-mask:linear-gradient(transparent,#000 8%,#000 74%,transparent);mask:linear-gradient(transparent,#000 8%,#000 74%,transparent)}
+html[data-visit=street] .timer-clock{transform:none}
+}
+
+/* ---- home page ---- */
+.film.lp-film{position:absolute}html[data-page=home] .lp-film .film-veil{background:radial-gradient(60% 55% at 12% 22%,rgb(0 0 0/.62),transparent),linear-gradient(rgb(0 0 0/.45),transparent 40%,transparent 60%,rgb(0 0 0/.5))}
+
+/* Taller digits: kept inside the window each one rolls in */
+html[data-theme=street]:not([data-page=home]) .timer-clock .chf i{font-size:.84em;height:calc(1em/.84);line-height:calc(1/.84 - .06)}
+html[data-theme=sakura]:not([data-page=home]) .timer-clock .chf i{font-size:.9em;height:calc(1em/.9);line-height:calc(1/.9 - .05)}

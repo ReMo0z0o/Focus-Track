@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { useRouterState } from '@tanstack/react-router'
 import { Dawn } from '@/components/Dawn'
+import { Film } from '@/components/Film'
 import { loadFg } from '@/fg'
+import { FILMS } from '@/lib/films'
 
-/** Themes that share the sun over the sea (Dawn). The others are animated worlds. */
+/** Themes that share the sun over the sea (Dawn). The others are filmed (lib/films) or drawn live. */
 const SUN = ['amber', 'ember', 'forest', 'ocean', 'violet', 'aurora', 'eco']
 
 /**
@@ -13,8 +15,10 @@ const SUN = ['amber', 'ember', 'forest', 'ocean', 'violet', 'aurora', 'eco']
  */
 export function Scene() {
   const ref = useRef<HTMLCanvasElement>(null)
-  const [world, setWorld] = useState(false)
+  const [theme, setTheme] = useState<string | null>(null)
   const path = useRouterState({ select: (s) => s.location.pathname })
+  const filmed = theme !== null && theme in FILMS
+  const world = theme !== null && !filmed && !SUN.includes(theme)
 
   useEffect(() => {
     const page = path.split('/')[1] || 'home'
@@ -30,7 +34,7 @@ export function Scene() {
   // The theme is set on <html> by applyTheme, outside React.
   useEffect(() => {
     const root = document.documentElement
-    const read = () => setWorld(!SUN.includes(root.dataset.theme ?? 'amber'))
+    const read = () => setTheme(root.dataset.theme ?? 'amber')
     read()
     const watch = new MutationObserver(read)
     watch.observe(root, { attributes: true, attributeFilter: ['data-theme'] })
@@ -68,6 +72,7 @@ export function Scene() {
     <>
       <Dawn className="est-fond" />
       {world && <canvas ref={ref} id="ciel" aria-hidden="true" />}
+      {filmed && path !== '/' && <Film key={theme} theme={theme} />}
       {/* Enamel relief shared by every avatar (see avatars.tsx). */}
       <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
         <filter id="email" x="-12%" y="-12%" width="124%" height="130%" colorInterpolationFilters="sRGB">

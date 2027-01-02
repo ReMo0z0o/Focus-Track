@@ -4,6 +4,8 @@ import { Link, createFileRoute } from '@tanstack/react-router'
 import { Dawn } from '@/components/Dawn'
 import { LandingCoach } from '@/components/LandingCoach'
 import { loadFg } from '@/fg'
+import { FILMS } from '@/lib/films'
+import { FilmPreview } from '@/components/Film'
 import { useAuth } from '@/routes/__root'
 
 export const Route = createFileRoute('/')({
@@ -292,7 +294,8 @@ function Worlds() {
   }, [])
   return (
     <section className="lp-mon" id="worlds" style={{ '--k': world.tint } as CSSProperties}>
-      <canvas ref={canvas} aria-hidden="true" />
+      <canvas ref={canvas} hidden={world.id in FILMS} aria-hidden="true" />
+      {world.id in FILMS && <FilmPreview key={world.id} theme={world.id} />}
       <div className="lp-w">
         <div>
           <h2>{world.name}</h2>

@@ -1,4 +1,7 @@
 Copyright 2016 The Oswald Project Authors (https://github.com/googlefonts/OswaldFont)
+Copyright 2011 The Bitter Project Authors (https://github.com/solmatas/BitterPro)
+Copyright 2020 The Cinzel Project Authors (https://github.com/NDISCOVER/Cinzel)
+Copyright 2021 The Shippori Mincho Project Authors (https://github.com/fontdasu/ShipporiMincho)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

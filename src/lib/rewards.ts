@@ -315,7 +315,7 @@ export const THEMES: ThemeDef[] = [
   {
     id: 'jungle',
     name: 'Deep Jungle',
-    tagline: 'Falling leaves and fireflies keep you company.',
+    tagline: 'Light through the canopy, and a monkey now and then.',
     condition: { kind: 'sessions', count: 15 },
     preview: { accent: '#6fce4e', accentStrong: '#a4e87e', bg: '#0a120a', surface: '#13200f' },
     animated: true,
@@ -331,7 +331,7 @@ export const THEMES: ThemeDef[] = [
   {
     id: 'street',
     name: 'Street Art',
-    tagline: 'An abandoned warehouse where the writers meet.',
+    tagline: 'A hooded writer tags the wall, then the lights go out.',
     condition: { kind: 'concTier', tier: 3 },
     preview: { accent: '#ff7a2f', accentStrong: '#ffa059', bg: '#090a0c', surface: '#121417' },
     animated: true,
@@ -355,7 +355,7 @@ export const THEMES: ThemeDef[] = [
   {
     id: 'dragon',
     name: 'Dragon’s Lair',
-    tagline: 'Smoke and embers from a sleeping hoard.',
+    tagline: 'A cave of lava, and the dragon that lives there.',
     // The rarest theme: a Diamond badge is not enough on its own — the
     // hoard only opens for an Inferno.
     condition: {

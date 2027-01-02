@@ -94,8 +94,8 @@ html:not([data-page=app]) .page{padding-top:26px}.page-title{font-size:2.5rem}.c
 @media(max-width:760px){.main-nav[data-verre]{--teinte:rgb(11 12 16/.62);backdrop-filter:var(--lentille,blur(0)) blur(14px) saturate(1.3)}}
 
 /* ---- décors calculés : seules les créatures restent dessinées par l'app ---- */
-.theme-backdrop:not(.tb-jungle,.tb-abyss),.tb-st-layer,.tb-jungle>:not(.tb-liana),.tb-abyss>:is(.tb-ray,.tb-abyss-floor,.tb-rockline){display:none!important}
-.tb-jungle .tb-liana{filter:brightness(.62) saturate(.8)}.tb-abyss{filter:saturate(.85) brightness(.92)}html[data-etat=pause] .theme-backdrop{filter:brightness(.8) saturate(.3)}
+.tb-abyss>:is(.tb-ray,.tb-abyss-floor,.tb-rockline){display:none!important}
+.tb-abyss{filter:saturate(.85) brightness(.92)}html[data-etat=pause] .theme-backdrop{filter:brightness(.8) saturate(.3)}
 .embleme{display:block;flex:none;object-fit:contain;user-select:none}
 
 /* ---- avatars : médaillon émaillé, cerclé de métal ---- */
@@ -163,8 +163,7 @@ html[data-calme] :is(.piece,.commandes){opacity:0;transform:translateY(16px)}
 @media(max-height:780px) and (min-width:1001px){.piece{min-height:0;padding-block:14px 16px}.barres{height:58px}.rond.principal i{width:116px;height:116px}.tour{width:112px;height:112px}.rond.principal em{width:84px;height:84px}.commandes{min-height:0}.timer-clock{font-size:min(29vh,19vw)}}
 
 .cadran{padding-bottom:44px}.veille .seg-control{margin-top:26px}
-html:root[data-theme=street]{--font-display:var(--font);--title-tracking:0}:root[data-theme=street] :is(.btn,.page-title,.brand,.status-chip,.grade-badge .gb-name){font-family:var(--font)!important;letter-spacing:-.01em!important;text-transform:none!important}:root[data-theme=street] .goal-ring .fill{stroke:var(--accent)!important}:root[data-theme=street] .status-dot{background:var(--accent)!important}:root[data-theme=street] .grade-badge{background:var(--teinte)!important}
-:root[data-theme=street] .timer-clock{text-shadow:0 0 34px rgb(0 0 0/.75),0 0 90px rgb(0 0 0/.6)}.status-chip{text-shadow:0 1px 14px rgb(0 0 0/.9)}
+.status-chip{text-shadow:0 1px 14px rgb(0 0 0/.9)}
 @media(max-width:760px){.cadran{padding-bottom:18px}}
 body:has(.bilan) .toast-stack{display:none}
 .avatar-card,.theme-meta{display:flex;flex-direction:column}.avatar-card{align-items:center;padding:24px 14px 16px}.avatar-card .avatar{width:96px!important;height:96px!important}.avatar-name{margin-top:18px;font-size:1.0625rem}.avatar-tagline{font-size:.9375rem;color:var(--text-muted);margin-bottom:14px}.avatar-card .reward-unlock,.theme-meta .reward-unlock{margin-top:auto}.theme-tagline{margin-bottom:14px}.theme-card{display:flex;flex-direction:column}.theme-meta{flex:1}
@@ -178,15 +177,11 @@ canvas[data-vivant]{background-image:none!important}
 /* avant le décor animé, ou s'il ne charge pas */
 #ciel{background:var(--bg) center/cover}
 [data-theme=abyss] #ciel{background-image:url(/fg/abyss.webp)}
-[data-theme=dragon] #ciel{background-image:url(/fg/dragon.webp)}
 [data-theme=fire] #ciel{background-image:url(/fg/fire.webp)}
 [data-theme=future] #ciel{background-image:url(/fg/future.webp)}
-[data-theme=jungle] #ciel{background-image:url(/fg/jungle.webp)}
 [data-theme=polar] #ciel{background-image:url(/fg/polar.webp)}
-[data-theme=sakura] #ciel{background-image:url(/fg/sakura.webp)}
 [data-theme=space] #ciel{background-image:url(/fg/space.webp)}
 [data-theme=storm] #ciel{background-image:url(/fg/storm.webp)}
-[data-theme=street] #ciel{background-image:url(/fg/street.webp)}
 
 /* ---- what the time is for ---- */
 .pastille{flex:none;width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 2px rgb(255 255 255/.28)}

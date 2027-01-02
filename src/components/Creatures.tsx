@@ -1,7 +1,7 @@
 import { Suspense, lazy, useEffect, useState } from 'react'
 
-/** Worlds that still need the DOM on top of their drawn scene: creatures, vines, sound. */
-const WITH_LAYERS = ['jungle', 'abyss', 'dragon', 'street']
+/** Worlds that need more than their picture: the creatures of the abyss, the sound of the street. */
+const WITH_LAYERS = ['abyss', 'street']
 const ThemeBackdrop = lazy(() => import('@/components/ThemeBackdrop').then((m) => ({ default: m.ThemeBackdrop })))
 
 /** Loads that code only for the worlds that use it. */
