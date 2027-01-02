@@ -10,6 +10,7 @@ import type { ReactNode } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useServerFn } from '@tanstack/react-start'
 import { endSession, getProfile, saveProgress, startSession } from '@/lib/sessions.functions'
+import { focusClock } from '@/lib/focus-clock'
 import { useIdleDetector } from '@/hooks/use-idle-detector'
 import type { IdleDetectorAPI, IdleState } from '@/hooks/use-idle-detector'
 import { DEFAULT_REMINDER_SOUND, playReminderSound, unlockAudio } from '@/lib/audio'
@@ -769,6 +770,14 @@ export function SessionEngineProvider({ children }: { children: ReactNode }) {
       document.title = BASE_TITLE
     }
   }, [active, isIdle, focusSeconds])
+
+  /* ---------------- the backdrop follows the focus clock ---------------- */
+
+  useEffect(() => {
+    focusClock.session = active?.id ?? null
+    focusClock.focusMs = active ? focusSeconds * 1000 : 0
+  }, [active, focusSeconds])
+  useEffect(() => () => void (focusClock.session = null), [])
 
   /* ---------------- warn before losing a running session ---------------- */
 

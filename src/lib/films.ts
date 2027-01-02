@@ -15,14 +15,21 @@ export interface FilmScene {
 
 export interface FilmWorld {
   scenes: FilmScene[]
-  /** From one visit to the next. With several scenes, each visit takes place in the next one. */
+  /** From one visit to the next. Several scenes take turns, and need `firstFocusMs`. */
   everyMs: number
+  /**
+   * When set, visits follow the focus clock of the running session instead of the
+   * time the page has been open: the first at this point, the next ones every `everyMs`.
+   * Pauses do not count, and each session starts again from the empty place.
+   */
+  firstFocusMs?: number
 }
 
 const MINUTE = 60_000
 
 export const FILMS: Record<string, FilmWorld> = {
   street: {
+    firstFocusMs: 5 * MINUTE,
     everyMs: 15 * MINUTE,
     scenes: [
       { still: 'street', before: 'street-bare', visit: 'street-visit' },
@@ -44,5 +51,9 @@ export const FIRST_VISIT_MS = 6_000
 /** Street Art: how long the dark takes to fall before the next wall, then to lift. */
 export const DUSK_MS = 20_000
 export const DAWN_MS = 4_000
+
+/** How many visits a session has earned after this much focus. */
+export const visitsDue = ({ firstFocusMs = 0, everyMs }: FilmWorld, focusMs: number) =>
+  focusMs < firstFocusMs ? 0 : 1 + Math.floor((focusMs - firstFocusMs) / everyMs)
 
 export const picture = (name: string) => `/fg/${name}.webp`

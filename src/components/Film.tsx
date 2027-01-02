@@ -1,11 +1,15 @@
 import { useEffect, useRef } from 'react'
-import { DAWN_MS, DUSK_MS, FILMS, FIRST_VISIT_MS, picture } from '@/lib/films'
+import { DAWN_MS, DUSK_MS, FILMS, FIRST_VISIT_MS, picture, visitsDue } from '@/lib/films'
+import type { FilmScene } from '@/lib/films'
+import { focusClock } from '@/lib/focus-clock'
 import { isResting } from '@/lib/rest'
 
 const LOOK_AGAIN_MS = 1_000
 /** A visit that cannot load is skipped: the place just stays as it is. */
 const LOAD_PATIENCE_MS = 40_000
 const FADE_MS = 600
+/** Going dark when nobody waits for it: back to the empty place, or a visit that is late. */
+const QUICK_DUSK_MS = 2_500
 
 /** MP4 first: every recent computer decodes it in hardware. */
 const sources = (video: HTMLVideoElement, name: string) => {
@@ -33,7 +37,8 @@ export function Film({ theme }: { theme: string }) {
   const night = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (calm && !world.firstFocusMs) return
     const root = document.documentElement
     const image = still.current!
     const quiet = loop.current!
@@ -108,29 +113,57 @@ export function Film({ theme }: { theme: string }) {
       empty(show)
     }
 
+    /** The dark deepens until nothing is left of this place, then lifts on the next one. */
+    const turnTo = async (next: FilmScene, duskMs = DUSK_MS) => {
+      if (calm) return setStill(next.before ?? next.still)
+      dark.style.transition = `opacity ${duskMs}ms cubic-bezier(.5,0,.8,.6)`
+      dark.style.opacity = '1'
+      await wait(duskMs + 800)
+      await setStill(next.before ?? next.still)
+      dark.style.transition = `opacity ${DAWN_MS}ms ease-out`
+      dark.style.opacity = '0'
+      await wait(DAWN_MS)
+    }
+
     const live = async () => {
-      if (first.before) await setStill(first.before)
+      if (!first.visit) return
       await wait(FIRST_VISIT_MS)
-      for (let turn = 0; ; turn++) {
-        const scene = world.scenes[turn % world.scenes.length]!
-        if (!scene.visit) return
+      for (;;) {
         await audience()
-        await receive(scene.visit, scene.still)
-        const next = world.scenes[(turn + 1) % world.scenes.length]!
-        if (next === scene) {
-          await wait(world.everyMs)
+        await receive(first.visit, first.still)
+        await wait(world.everyMs)
+      }
+    }
+
+    /** Street Art: the walls follow the focus clock, see `firstFocusMs`. */
+    const followFocus = async () => {
+      const sceneOf = (visit: number) => world.scenes[(visit - 1) % world.scenes.length]!
+      let session: string | null = null
+      let done = 0
+      let here = first
+      for (;;) {
+        await wait(LOOK_AGAIN_MS)
+        const { session: now, focusMs } = focusClock
+        const due = now ? visitsDue(world, focusMs) : 0
+        if (now !== session) {
+          session = now
+          const clean = done === 0 && here === first
+          done = due
+          if (due) await setStill((here = sceneOf(due)).still) // picked up after a reload
+          else if (!clean) await turnTo((here = first), QUICK_DUSK_MS)
           continue
         }
-        // The dark deepens until nothing is left of this place, then lifts on the next one
-        await wait(world.everyMs - DUSK_MS - DAWN_MS)
-        await audience()
-        dark.style.transition = `opacity ${DUSK_MS}ms cubic-bezier(.5,0,.8,.6)`
-        dark.style.opacity = '1'
-        await wait(DUSK_MS + 800)
-        await setStill(next.before ?? next.still)
-        dark.style.transition = `opacity ${DAWN_MS}ms ease-out`
-        dark.style.opacity = '0'
-        await wait(DAWN_MS)
+        if (!now || document.hidden || isPaused()) continue
+        if (due > done) {
+          const scene = sceneOf(due)
+          if (scene !== here) await turnTo(scene, QUICK_DUSK_MS)
+          here = scene
+          done = due
+          if (calm) await setStill(scene.still)
+          else await receive(scene.visit!, scene.still)
+        } else if (done && sceneOf(done + 1) !== here && visitsDue(world, focusMs + DUSK_MS + DAWN_MS) > done) {
+          await turnTo((here = sceneOf(done + 1)))
+        }
       }
     }
 
@@ -143,7 +176,8 @@ export function Film({ theme }: { theme: string }) {
     document.addEventListener('visibilitychange', follow, { signal: stop.signal })
     const state = new MutationObserver(follow)
     state.observe(root, { attributes: true, attributeFilter: ['data-etat'] })
-    live().catch((error) => { if (!stop.signal.aborted) console.error('Backdrop stopped:', error) })
+    const run = world.firstFocusMs ? followFocus : live
+    run().catch((error) => { if (!stop.signal.aborted) console.error('Backdrop stopped:', error) })
 
     return () => {
       stop.abort()
@@ -156,7 +190,7 @@ export function Film({ theme }: { theme: string }) {
 
   return (
     <div className="film" aria-hidden="true">
-      <img ref={still} src={picture(first.still)} alt="" />
+      <img ref={still} src={picture(first.before ?? first.still)} alt="" />
       <video ref={loop} muted loop playsInline />
       <video ref={visit} muted playsInline />
       <div className="film-veil" />
